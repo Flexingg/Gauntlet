@@ -15,7 +15,7 @@ your daily score for that challenge's metric and shares only that number with th
   streak; plus teams, side bets, weekly or monthly rounds and rematches.
 - **Solo challenges:** against yourself: a total, a daily average, a streak, or beating your past
   self by a percentage.
-- **Trends, rings, badges, a home-screen widget, a Wear OS tile and a live wallpaper.**
+- **Trends, rings, badges, a home-screen widget and a Wear OS tile.**
 - **Friends only:** you add friends with a code or invite link; challenges are private to the
   people in them.
 

@@ -14,7 +14,7 @@ TestFlight app (Apple Health on iPad needs iPadOS 17 or later).
 - **Invite links**: `applinks:gauntlet.cor925.com` in `ios/App/App/App.entitlements`. They open the
   app once `APPLE_TEAM_ID` is set, because the Web workflow then publishes
   `/.well-known/apple-app-site-association`.
-- Android-only parts (live wallpaper, widget, background job, "Choose which apps count", predictive
+- Android-only parts (widget, background job, "Choose which apps count", predictive
   back) are hidden on iPhone.
 
 Firebase (`cor-1-9-25`) already has the iOS app `1:83345790157:ios:bb791cfbeae2c594208584`

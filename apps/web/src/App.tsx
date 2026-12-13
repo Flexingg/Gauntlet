@@ -16,10 +16,8 @@ import { syncHealthConnectIfDue } from './lib/health';
 import { publishScores } from './lib/local/scores';
 import { configureBackground } from './lib/background';
 import { invalidateSyncedData } from './lib/syncedData';
-import { isAndroid, isNative } from './lib/platform';
+import { isNative } from './lib/platform';
 import { NeedsAccount } from './components/NeedsAccount';
-import { useWallpaper } from './lib/queries';
-import { publishWallpaper } from './lib/wallpaper';
 import { BadgeCelebration } from './components/BadgeCelebration';
 import { DayPage } from './pages/Day';
 import { ChallengesPage } from './pages/Challenges';
@@ -68,9 +66,6 @@ const ResultPage = lazyPage(() =>
 );
 const SourcesPage = lazyPage(() =>
   import('./pages/Sources').then((m) => ({ default: m.SourcesPage })),
-);
-const WallpaperPage = lazyPage(() =>
-  import('./pages/Wallpaper').then((m) => ({ default: m.WallpaperPage })),
 );
 const WorkoutPage = lazyPage(() =>
   import('./pages/Workout').then((m) => ({ default: m.WorkoutPage })),
@@ -186,11 +181,6 @@ function NativeBridge() {
       sub.then((h) => h.remove());
     };
   }, [status, user?.settings.healthConnectSync, qc]);
-  // Keep the live wallpaper's copy of today's numbers current while the app is open (Android).
-  const wallpaper = useWallpaper(isAndroid && status === 'signedIn');
-  useEffect(() => {
-    if (wallpaper.data) publishWallpaper(wallpaper.data).catch(() => undefined);
-  }, [wallpaper.data]);
   return null;
 }
 
@@ -456,14 +446,6 @@ export function App() {
                     <NeedsAccount what="Year in review">
                       <ReviewPage />
                     </NeedsAccount>
-                  </Private>
-                }
-              />
-              <Route
-                path="/me/wallpaper"
-                element={
-                  <Private>
-                    <WallpaperPage />
                   </Private>
                 }
               />
