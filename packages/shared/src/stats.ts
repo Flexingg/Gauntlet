@@ -3,6 +3,7 @@
  * (plus the metric list head-to-head compares), shared by the API and the web app.
  */
 import { z } from 'zod';
+import { idSchema } from './ids.js';
 
 /** What head-to-head puts side by side: only totals that mean something to compare. Never body,
  *  food or sleep numbers. */
@@ -93,5 +94,5 @@ export const workoutsQuerySchema = z.object({
 
 export const workoutDetailQuerySchema = z.object({
   /** Whose workout, when not yours. */
-  userId: z.string().uuid().optional(),
+  userId: idSchema.optional(),
 });

@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import { themePrefSchema, type ThemePref } from './theme.js';
 import { isDateString } from './dates.js';
+import { idSchema } from './ids.js';
 import type { ClockFormat, UnitSystem } from './format.js';
 import { isMetricKey, type MetricAggregate, type MetricGroup, type MetricKey } from './metrics.js';
 import { isTrendMetric } from './derive.js';
@@ -168,14 +169,14 @@ export interface FriendsResponse {
 
 export const friendRequestSchema = z.union([
   z.object({ email: z.string().trim().email() }),
-  z.object({ userId: z.string().uuid() }),
+  z.object({ userId: idSchema }),
 ]);
 
 // ---------- Invites ----------
 
 export const createInviteSchema = z.object({
   kind: z.enum(['friend', 'challenge']),
-  challengeId: z.string().uuid().optional(),
+  challengeId: idSchema.optional(),
 });
 
 export interface Invite {
@@ -226,7 +227,7 @@ export type ParticipantParams = z.infer<typeof participantParamsSchema>;
 export const joinChallengeSchema = z.object({
   params: participantParamsSchema.optional(),
   /** Required to join a team challenge (switching is allowed until it starts). */
-  teamId: z.string().uuid().optional(),
+  teamId: idSchema.optional(),
 });
 
 export const createChallengeSchema = z
@@ -247,7 +248,7 @@ export const createChallengeSchema = z
     startDate: dateString,
     endDate: dateString,
     timezone: z.string().min(1).max(64),
-    inviteUserIds: z.array(z.string().uuid()).max(50).default([]),
+    inviteUserIds: z.array(idSchema).max(50).default([]),
     /** public: listed in Discover so anyone public can join. */
     visibility: z.enum(['private', 'public']).default('private'),
     /** The creator's own settings (e.g. their weight target). */
@@ -431,14 +432,14 @@ export interface ChallengeEventsResponse {
 
 export const eventsQuerySchema = z.object({
   date: dateString,
-  userId: z.string().uuid().optional(),
+  userId: idSchema.optional(),
 });
 
 export const respondChallengeSchema = z.object({
   accept: z.boolean(),
   params: participantParamsSchema.optional(),
   /** Required when accepting a team challenge (unless a team was suggested). */
-  teamId: z.string().uuid().optional(),
+  teamId: idSchema.optional(),
 });
 
 export const featureChallengeSchema = z.object({ featured: z.boolean() });

@@ -4,6 +4,7 @@
  * the API agree on every number.
  */
 import { z } from 'zod';
+import { idSchema } from './ids.js';
 import type { ScoringMode } from './scoring.js';
 
 /** Six clearly different colours that read on the dark theme. Team names always sit beside them. */
@@ -64,7 +65,7 @@ export type TeamsInput = z.input<typeof teamsInputSchema>;
 
 /** Move people (joined members) into a team. */
 export const moveTeamMembersSchema = z.object({
-  userIds: z.array(z.string().uuid()).min(1).max(100),
+  userIds: z.array(idSchema).min(1).max(100),
 });
 
 /** One team on the leaderboard. */

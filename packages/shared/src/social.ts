@@ -3,6 +3,7 @@
  * Limits live here so the server and the screens agree on them.
  */
 import { z } from 'zod';
+import { idSchema } from './ids.js';
 import type { PublicUser } from './api.js';
 import { REACTIONS, type Reaction } from './notify.js';
 
@@ -13,8 +14,8 @@ export const commentBodySchema = z.object({
   body: z.string().trim().min(1, 'Write something first').max(COMMENT_MAX, 'That is too long'),
 });
 export const nudgeBodySchema = z.object({
-  userId: z.string().uuid(),
-  challengeId: z.string().uuid().optional(),
+  userId: idSchema,
+  challengeId: idSchema.optional(),
 });
 
 /** One emoji on a feed item: how many people used it and whether you did. */
