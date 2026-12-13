@@ -38,3 +38,4 @@ export * from './theme.js';
 export * from './appIcon.js';
 export * from './challengeDoc.js';
 export * from './templates.js';
+export * from './ids.js';
