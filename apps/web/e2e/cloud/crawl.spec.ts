@@ -169,7 +169,13 @@ test('crawl', async ({ browser }) => {
     await bob.waitForTimeout(1500);
   });
 
-  // Every screen, for both.
+  // Every screen, for both (profiles by their real ids, from the Friends list).
+  await alice.goto('/friends');
+  await alice.getByText('Bob Tester').first().click();
+  const bobUid = new URL(alice.url()).pathname.split('/').pop()!;
+  await bob.goto('/friends');
+  await bob.getByText('Alice Tester').first().click();
+  const aliceUid = new URL(bob.url()).pathname.split('/').pop()!;
   const paths = [
     '/',
     '/day',
@@ -180,11 +186,12 @@ test('crawl', async ({ browser }) => {
     `/c/${teamId}`,
     `/c/${invitedId}/result`,
     '/friends',
-    '/u/bob',
-    '/u/alice',
+    `/u/${bobUid}`,
+    `/u/${aliceUid}`,
+    '/me/blocked',
     '/badges',
     '/badges/timeline',
-    '/u/bob/badges',
+    `/u/${bobUid}/badges`,
     '/trends',
     '/sources',
     '/sources/phone-apps',
@@ -204,6 +211,62 @@ test('crawl', async ({ browser }) => {
     .locator('a.item')
     .evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).pathname)))
     await visit(alice, 'alice', link);
+
+  // Report and block.
+  await step(bob, 'bob', 'report a person', async () => {
+    await bob.goto('/friends');
+    await bob.getByText('Alice Tester').first().click();
+    await bob.getByRole('button', { name: 'Report', exact: true }).click();
+    await bob.getByLabel('Spam or scam').check();
+    await bob.getByRole('button', { name: 'Send report' }).click();
+    await expect(bob.getByText('We review every report')).toBeVisible();
+  });
+  await step(bob, 'bob', 'report a challenge', async () => {
+    await bob.goto(`/c/${invitedId}`);
+    await bob.getByRole('button', { name: 'Report this challenge' }).click();
+    await bob.getByLabel('Offensive or inappropriate name or text').check();
+    await bob.getByLabel('Details').fill('Test report');
+    await bob.getByRole('button', { name: 'Send report' }).click();
+    await expect(bob.getByText('We review every report')).toBeVisible();
+  });
+  const reports = (await fetch(`${FIRESTORE}/reports`, { headers: owner }).then((r) =>
+    r.json(),
+  )) as {
+    documents?: unknown[];
+  };
+  if ((reports.documents?.length ?? 0) !== 2)
+    problems.push({
+      who: 'bob',
+      where: 'reports',
+      what: `expected 2 reports, found ${reports.documents?.length ?? 0}`,
+    });
+
+  await step(alice, 'alice', 'block', async () => {
+    await alice.goto('/friends');
+    await alice.getByText('Bob Tester').first().click();
+    await alice.getByRole('button', { name: 'Block', exact: true }).click();
+    await expect(alice.getByText('Blocked Bob Tester')).toBeVisible();
+    await alice.goto('/me/blocked');
+    await expect(alice.getByText('Bob Tester')).toBeVisible();
+    await alice.goto('/friends');
+    await expect(alice.getByText('Crew · 0')).toBeVisible();
+  });
+  await step(bob, 'bob', 'blocked person cannot send a request', async () => {
+    await bob.goto('/friends');
+    await bob.getByRole('button', { name: 'Add friend' }).click();
+    await bob.getByLabel('Friend code').fill(aliceCode!);
+    await bob.getByRole('button', { name: 'Add', exact: true }).click();
+    await bob.waitForTimeout(1500);
+    const sent = await bob.getByText(/Request sent|now friends/).count();
+    if (sent) throw new Error('a blocked person could still send a friend request');
+    await expect(bob.getByText("You can't add this person.").first()).toBeVisible();
+    await bob.reload();
+  });
+  await step(alice, 'alice', 'unblock', async () => {
+    await alice.goto('/me/blocked');
+    await alice.getByRole('button', { name: 'Unblock' }).click();
+    await expect(alice.getByText("You haven't blocked anyone.")).toBeVisible();
+  });
 
   const seen = new Set<string>();
   const out = problems.filter((p) => {

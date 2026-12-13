@@ -156,6 +156,11 @@ export async function requestFriend(target: string): Promise<{ status: 'requeste
     fromName: account.displayName,
     fromPhoto: account.photoURL,
     created: serverTimestamp(),
+  }).catch((err: unknown) => {
+    // Refused by the rules: they've blocked me. Don't say so.
+    if ((err as { code?: string })?.code === 'permission-denied')
+      throw badRequest("You can't add this person.");
+    throw err;
   });
   return { status: 'requested' };
 }
