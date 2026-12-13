@@ -84,6 +84,14 @@ async function grantInvites(friends: FriendDoc[]) {
   await setPref('inviteGrantSeen', [...seen]);
 }
 
+/**
+ * At each start: friends can only invite me once I've granted it, so don't wait for me to open
+ * Friends (an invite sent before that would be refused by the rules).
+ */
+export async function grantFriendInvites() {
+  await grantInvites(await friendDocs());
+}
+
 route('GET /api/friends', async (): Promise<FriendsResponse> => {
   const { db, uid } = cloud();
   const list = await friendDocs();
@@ -183,6 +191,8 @@ route('POST /api/friends/requests/:id/accept', async ({ params }) => {
     account.displayName,
     (req.data().fromName as string) ?? '',
   );
+  // They can invite me to challenges straight away.
+  await grantFriendInvites().catch(() => undefined);
   return { ok: true };
 });
 

@@ -1,6 +1,6 @@
 import { ordinal, type Invite } from '@gauntlet/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { Icon } from '../components/Icon';
 import { LevelChip } from '../components/LevelChip';
@@ -26,6 +26,14 @@ export function FriendsPage() {
   const [qr, setQr] = useState(false);
   const incoming = q.data?.requests.filter((r) => r.direction === 'incoming') ?? [];
   const outgoing = q.data?.requests.filter((r) => r.direction === 'outgoing') ?? [];
+
+  // The friend code the "Add friend" hint points people to (made at sign-in).
+  useEffect(() => {
+    if (!user || user.demo || invite) return;
+    post<Invite>('/api/invites', { kind: 'friend' })
+      .then(setInvite)
+      .catch(() => undefined);
+  }, [user, invite]);
 
   async function getInvite() {
     const inv = invite ?? (await post<Invite>('/api/invites', { kind: 'friend' }));
@@ -118,6 +126,11 @@ export function FriendsPage() {
           <small className="muted">
             Ask a friend for the code on their Friends screen, or send them your invite link below.
           </small>
+          {invite && (
+            <small className="muted">
+              Your friend code: <b style={{ letterSpacing: '0.08em' }}>{invite.code}</b>
+            </small>
+          )}
         </form>
       )}
       <Seg

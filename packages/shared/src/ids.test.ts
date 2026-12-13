@@ -39,10 +39,12 @@ describe('ids', () => {
   it('team keys and challenge ids pass where the app sends them', () => {
     expect(joinChallengeSchema.parse({ teamId: 't2' }).teamId).toBe('t2');
     expect(respondChallengeSchema.parse({ accept: true, teamId: 't1' }).teamId).toBe('t1');
-    expect(nudgeBodySchema.parse({ userId: UID, challengeId: CHALLENGE }).challengeId).toBe(CHALLENGE);
-    expect(createInviteSchema.parse({ kind: 'challenge', challengeId: CHALLENGE }).challengeId).toBe(
+    expect(nudgeBodySchema.parse({ userId: UID, challengeId: CHALLENGE }).challengeId).toBe(
       CHALLENGE,
     );
+    expect(
+      createInviteSchema.parse({ kind: 'challenge', challengeId: CHALLENGE }).challengeId,
+    ).toBe(CHALLENGE);
     expect(moveTeamMembersSchema.parse({ userIds: [UID] }).userIds).toEqual([UID]);
   });
 });

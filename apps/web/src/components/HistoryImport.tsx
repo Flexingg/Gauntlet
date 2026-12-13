@@ -103,9 +103,7 @@ export function HistoryImport() {
         </div>
       )}
       {isNative && !user?.settings.healthConnectSync && !busy && (
-        <small className="muted">
-          Turn on {HEALTH_APP} above to include this phone’s history.
-        </small>
+        <small className="muted">Turn on {HEALTH_APP} above to include this phone’s history.</small>
       )}
 
       {rows.length > 0 && (

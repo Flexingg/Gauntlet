@@ -14,7 +14,10 @@ const FIRESTORE = 'http://127.0.0.1:8180/v1/projects/demo-cor925/databases/(defa
 const owner = { Authorization: 'Bearer owner', 'Content-Type': 'application/json' };
 
 async function person(browser: Browser, sub: string, name: string): Promise<Page> {
-  const context = await browser.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 3 });
+  const context = await browser.newContext({
+    viewport: { width: 360, height: 640 },
+    deviceScaleFactor: 3,
+  });
   await context.addInitScript(
     ([s, n]) => {
       localStorage.setItem(
@@ -45,12 +48,20 @@ async function adminGet(path: string) {
   const res = await fetch(`${FIRESTORE}/${path}`, { headers: owner });
   expect(res.ok).toBe(true);
   return (await res.json()) as {
-    fields: Record<string, { stringValue?: string; arrayValue?: { values?: { stringValue: string }[] } }>;
+    fields: Record<
+      string,
+      { stringValue?: string; arrayValue?: { values?: { stringValue: string }[] } }
+    >;
   };
 }
 
 /** Write someone's daily step counts straight into the emulator (past the rules, as an admin). */
-async function seedScores(challengeId: string, uid: string, name: string, daily: Record<string, number>) {
+async function seedScores(
+  challengeId: string,
+  uid: string,
+  name: string,
+  daily: Record<string, number>,
+) {
   const fields = {
     displayName: { stringValue: name },
     daily: {
@@ -72,7 +83,11 @@ async function seedScores(challengeId: string, uid: string, name: string, daily:
 
 function days(start: string, end: string): string[] {
   const out: string[] = [];
-  for (let d = new Date(`${start}T12:00:00Z`); d <= new Date(`${end}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + 1))
+  for (
+    let d = new Date(`${start}T12:00:00Z`);
+    d <= new Date(`${end}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + 1)
+  )
     out.push(d.toISOString().slice(0, 10));
   return out;
 }
