@@ -1,5 +1,5 @@
 /**
- * The person's own account, settings and numbers: /api/me, today, day, trends, rings, wallpaper.
+ * The person's own account, settings and numbers: /api/me, today, day, trends, rings.
  * Their health numbers come from the on-device store only.
  */
 import {
@@ -13,7 +13,6 @@ import {
   buildRingsFromRows,
   buildToday,
   buildTrends,
-  buildWallpaper,
   DAY_HISTORY_DAYS,
   displayDefaultsFor,
   healthAppName,
@@ -26,7 +25,6 @@ import {
   statMeta,
   trendsNeedFrom,
   updateMeSchema,
-  WALLPAPER_HISTORY_DAYS,
   type ChallengeSummary,
   type DayResponse,
   type MeUser,
@@ -38,7 +36,6 @@ import {
   type TrendsOverview,
   type TrendsResponse,
   type UserSettings,
-  type WallpaperResponse,
 } from '@gauntlet/shared';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { badRequest } from '../apiError';
@@ -188,11 +185,6 @@ route('GET /api/me/day', async ({ query }): Promise<DayResponse> => {
     today: t,
     config: await rings(),
   });
-});
-
-route('GET /api/me/wallpaper', async (): Promise<WallpaperResponse> => {
-  const d = today();
-  return buildWallpaper(await rows(addDays(d, -WALLPAPER_HISTORY_DAYS)), d, timezone);
 });
 
 route('GET /api/me/trends', async ({ query }): Promise<TrendsResponse> => {

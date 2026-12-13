@@ -11,7 +11,6 @@ import type { QueryClient, QueryKey } from '@tanstack/react-query';
 export const SYNCED_ROOTS: ReadonlySet<string> = new Set([
   'today',
   'day',
-  'wallpaper',
   'feed',
   'challenges',
   'challenge',

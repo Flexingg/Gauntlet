@@ -82,6 +82,8 @@ async function afterCloudSignIn(a: Account) {
   try {
     const { ensureFriendProfile } = await import('./cor925/friends');
     await ensureFriendProfile(ctx.db!, a.uid, a.displayName, a.photoURL);
+    const { grantFriendInvites } = await import('./local/friends');
+    await grantFriendInvites();
   } catch {
     /* offline: tried again next start */
   }

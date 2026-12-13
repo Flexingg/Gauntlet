@@ -20,7 +20,6 @@ import { localStore } from './local/ctx';
 import { clearPrefs } from './local/prefs';
 import { isNative, timezone } from './platform';
 import { storage } from './storage';
-import { publishWallpaper } from './wallpaper';
 
 /** Signed out: forget this device's copy of the person's data. */
 export async function clearStored() {
@@ -32,8 +31,6 @@ export async function clearStored() {
     storage.set('gauntlet.hc.lastSync', null),
     storage.set('gauntlet.hc.plan', null),
     storage.set('gauntlet.hc.sent', null),
-    // Signed out: the live wallpaper goes back to an empty galaxy.
-    publishWallpaper(null),
   ]);
 }
 

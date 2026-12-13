@@ -11,7 +11,6 @@ import type {
   TodayResponse,
   TrendsOverview,
   TrendsResponse,
-  WallpaperResponse,
 } from '@gauntlet/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback } from 'react';
@@ -32,7 +31,6 @@ export const keys = {
   profiles: ['profile'] as const,
   sourcePriority: ['source-priority'] as const,
   profile: (id: string) => ['profile', id] as const,
-  wallpaper: ['wallpaper'] as const,
 };
 
 /** Numbers that move while you watch (today, a live challenge): look again every minute. */
@@ -46,14 +44,6 @@ export const useToday = (enabled = true) =>
     queryFn: () => get<TodayResponse>('/api/me/today'),
     enabled,
     ...live,
-  });
-/** Today's food, water and lifting against goals: what the live wallpaper draws. */
-export const useWallpaper = (enabled = true) =>
-  useQuery({
-    queryKey: keys.wallpaper,
-    queryFn: () => get<WallpaperResponse>('/api/me/wallpaper'),
-    enabled,
-    ...calm,
   });
 export const useFeed = () =>
   useQuery({

@@ -103,6 +103,8 @@ export function AutoRefresh() {
       if (Date.now() - last.current < AUTO_EVERY_MS) return;
       last.current = Date.now();
       void invalidateSyncedData(qc).catch(() => undefined);
+      // New friends can invite me without waiting for my next cold start.
+      void import('./local/friends').then((m) => m.grantFriendInvites()).catch(() => undefined);
     };
     document.addEventListener('visibilitychange', maybe);
     const sub = isNative ? CapApp.addListener('resume', maybe) : null;

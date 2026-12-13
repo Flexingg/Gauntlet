@@ -1,5 +1,5 @@
 /**
- * Keeps the native bridge quiet. The live wallpaper and the home-screen widget are sent a JSON
+ * Keeps the native bridge quiet. The home-screen widget is sent a JSON
  * snapshot every time Today refreshes; most refreshes change nothing, and each send is a trip
  * across the WebView bridge plus a disk write on the phone. A gate remembers a short fingerprint
  * of what was last sent and lets a send through only when it differs (or, optionally, when it has

@@ -1,13 +1,22 @@
 /**
  * Smaller routes: a challenge's "Show events" (your own workouts; friends' stay on their phones),
- * the featured challenge on Today, moving yourself between teams, and placeholders for screens
- * that come back in later phases (reviews, recaps, badges for other people).
+ * the featured challenge on Today, moving yourself between teams, your heatmap and head to head,
+ * and placeholders for screens that come back in later phases (reviews, recaps, the XP race).
  */
-import type { ChallengeEvent, ChallengeEventsResponse, ReviewList } from '@gauntlet/shared';
+import {
+  addDays,
+  HEATMAP_METRICS,
+  heatmapQuerySchema,
+  type ChallengeEvent,
+  type ChallengeEventsResponse,
+  type CompareResponse,
+  type HeatmapResponse,
+  type ReviewList,
+} from '@gauntlet/shared';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { badRequest, forbidden } from '../apiError';
 import { getChallenge, challengeStatus } from './challenges';
-import { account, cloud, localStore } from './ctx';
+import { account, cloud, localStore, today } from './ctx';
 import { getPref, setPref } from './prefs';
 import { dispatch, route } from './router';
 import { getUsers, publicUser } from './users';
@@ -95,7 +104,55 @@ route('GET /api/workouts/:id', ({ params }) =>
 route('GET /api/me/reviews', (): ReviewList => ({ months: [], years: [] }));
 route('GET /api/me/review/:period', notYet);
 route('GET /api/me/recap/:week', notYet);
-route('GET /api/users/:id/heatmap', notYet);
-route('GET /api/users/:id/compare', notYet);
+/** Your own calendar heatmap from this phone's numbers. Others' stay on their phones. */
+route('GET /api/users/:id/heatmap', async ({ params, query }): Promise<HeatmapResponse> => {
+  const a = account();
+  if (params.id !== a.uid && params.id !== 'me')
+    throw forbidden('Their daily numbers stay on their phone.');
+  const q = heatmapQuerySchema.parse({
+    metric: query.get('metric') ?? undefined,
+    year: query.get('year') ?? undefined,
+  });
+  const m = HEATMAP_METRICS.find((x) => x.key === q.metric)!;
+  const end = q.year ? `${q.year}-12-31` : today();
+  const start = q.year ? `${q.year}-01-01` : addDays(end, -364);
+  const { priorities } = await import('./me');
+  const rows = await localStore.mergedRows({
+    from: start,
+    to: end,
+    priorities: await priorities(),
+  });
+  const days = rows
+    .filter((r) => r.metric === m.key && r.value > 0)
+    .map((r): [string, number] => [r.date, r.value])
+    .sort((x, y) => x[0].localeCompare(y[0]));
+  return { metric: m.key, label: m.label, unit: m.unit, decimals: m.decimals, start, end, days };
+});
+
+/** Head to head: your record in challenges you both finished. Their stats stay on their phone. */
+route('GET /api/users/:id/compare', async ({ params, query }): Promise<CompareResponse> => {
+  const them = params.id!;
+  const range = (['day', 'week', 'month'] as const).find((r) => r === query.get('range')) ?? 'week';
+  const { listMine } = await import('./challenges');
+  const shared = (await listMine())
+    .filter((c) => c.status === 'completed' && !c.solo)
+    .map((c) => ({
+      me: c.standings.find((s) => s.isMe)?.rank,
+      them: c.standings.find((s) => s.user.id === them)?.rank,
+    }))
+    .filter((r): r is { me: number; them: number } => r.me != null && r.them != null);
+  const name = (await getUsers([them])).get(them)?.displayName ?? '';
+  return {
+    range,
+    metrics: [],
+    record: {
+      me: shared.filter((r) => r.me < r.them).length,
+      them: shared.filter((r) => r.them < r.me).length,
+      shared: shared.length,
+    },
+    theirsHidden: true,
+    theirName: name,
+  };
+});
 route('GET /api/badges/race', notYet);
 route('POST /api/me/keep-account', () => ({ ok: true }));

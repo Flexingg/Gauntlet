@@ -6,7 +6,6 @@ import android.webkit.WebView;
 import cc.randalls.gauntlet.auth.GoogleAuthPlugin;
 import cc.randalls.gauntlet.widget.GauntletWidgetPlugin;
 import cc.randalls.gauntlet.background.BackgroundPlugin;
-import cc.randalls.gauntlet.wallpaper.GalaxyWallpaperPlugin;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -14,7 +13,6 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // App-local plugins register before the bridge starts.
         registerPlugin(GoogleAuthPlugin.class);
-        registerPlugin(GalaxyWallpaperPlugin.class);
         registerPlugin(AppLabelsPlugin.class);
         registerPlugin(GauntletWidgetPlugin.class);
         registerPlugin(BackgroundPlugin.class);

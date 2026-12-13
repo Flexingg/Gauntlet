@@ -38,7 +38,16 @@ import { StakeField } from '../components/Stake';
 import { useMemo, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { Icon } from '../components/Icon';
-import { Avatar, ErrorBox, Header, Screen, Seg, Toggle, NoSourcesNote } from '../components/ui';
+import {
+  Avatar,
+  ErrorBox,
+  Header,
+  Screen,
+  Seg,
+  Toggle,
+  NoSourcesNote,
+  toast,
+} from '../components/ui';
 import { post } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useDisplay } from '../lib/display';
@@ -345,6 +354,15 @@ export function NewChallengePage() {
         shareHealth: needsConsent && !solo ? shareHealth : undefined,
       };
       const created = await post<ChallengeDetail>('/api/challenges', body);
+      // A friend who hasn't opened Gauntlet since you became friends can't be invited yet.
+      const got = new Set(created.invited.map((u) => u.id));
+      const missed = (friends.data?.friends ?? []).filter(
+        (f) => invited.has(f.id) && !got.has(f.id),
+      );
+      if (missed.length)
+        toast(
+          `${missed.map((f) => f.displayName).join(', ')} couldn't be invited yet. Send them the invite link instead.`,
+        );
       await invalidateSyncedData(qc);
       navigate(`/c/${created.id}`, { replace: true });
     } catch (err) {
