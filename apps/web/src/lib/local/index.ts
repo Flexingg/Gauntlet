@@ -7,6 +7,7 @@ import './friends';
 import './notifications';
 import './misc';
 import './extras';
+import './safety';
 
 export { dispatch } from './router';
 export { ctx, localStore } from './ctx';

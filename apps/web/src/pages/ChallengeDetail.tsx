@@ -31,6 +31,7 @@ import { ProgressChart } from '../components/ProgressChart';
 import { shareLink } from '../lib/share';
 import { deferAction } from '../lib/undo';
 import { QrSheet } from '../components/QrSheet';
+import { ReportSheet } from '../components/ReportSheet';
 import { SeriesRecord, StakeChip, StakeResult } from '../components/Stake';
 import type { ChallengeDetail, Invite } from '@gauntlet/shared';
 import { invalidateSyncedData } from '../lib/syncedData';
@@ -47,6 +48,7 @@ export function ChallengeDetailPage() {
   const [editing, setEditing] = useState(false);
   const [weightGoal, setWeightGoal] = useState<WeightGoalParams | null>(null);
   const [qr, setQr] = useState<Invite | null>(null);
+  const [reporting, setReporting] = useState(false);
   const [pickedTeam, setPickedTeam] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
   const c = q.data;
@@ -372,6 +374,26 @@ export function ChallengeDetailPage() {
             <button className="btn" style={{ marginTop: 14 }} disabled={busy} onClick={rematch}>
               {busy ? <span className="spinner" /> : solo ? 'Run it again' : 'Rematch'}
             </button>
+          )}
+          {!solo && user && c.createdBy !== user.id && (
+            <button
+              className="btn ghost"
+              style={{ marginTop: 8 }}
+              onClick={() => setReporting(true)}
+            >
+              Report this challenge
+            </button>
+          )}
+          {reporting && (
+            <ReportSheet
+              userId={c.createdBy}
+              name={
+                [...c.standings.map((s) => s.user), ...c.invited].find((u) => u.id === c.createdBy)
+                  ?.displayName ?? 'The creator'
+              }
+              challengeId={c.id}
+              onClose={() => setReporting(false)}
+            />
           )}
           {qr && (
             <QrSheet

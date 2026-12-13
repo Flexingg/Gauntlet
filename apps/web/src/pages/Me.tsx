@@ -106,6 +106,13 @@ export function MePage() {
             <Icon name="chevron" size={18} />
           </Link>
         )}
+        {!noAccount && (
+          <Link to="/me/blocked" className="item">
+            <Icon name="close" size={20} />
+            <div className="grow t">Blocked people</div>
+            <Icon name="chevron" size={18} />
+          </Link>
+        )}
         <Link to="/sources" className="item">
           <Icon name="settings" size={20} />
           <div className="grow t">Data sources & privacy</div>

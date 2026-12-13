@@ -1,16 +1,18 @@
 import type { AllTimeStats, MeUser, ProfileResponse, Trophy } from '@gauntlet/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { BadgesCard } from '../components/BadgesCard';
 import { Icon } from '../components/Icon';
 import { LevelChip } from '../components/LevelChip';
 import { NudgeButton } from '../components/NudgeButton';
+import { ReportSheet } from '../components/ReportSheet';
 import { Avatar, Empty, ErrorBox, Header, Screen, toast, Toggle } from '../components/ui';
 import { SkeletonCard, SkeletonGroup, SkeletonLine, SkeletonList } from '../components/Skeleton';
 import { ApiError, del, patch, post } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { keys, useProfile } from '../lib/queries';
+import { blockedKey, useBlocked } from '../lib/safety';
 import { deferAction, usePendingUndo } from '../lib/undo';
 import {
   fmtDate,
@@ -71,6 +73,7 @@ export function ProfilePage() {
             />
           )}
           <Stats p={p} />
+          {p.user.friendship !== 'me' && <SafetyActions p={p} />}
         </div>
       )}
     </Screen>
@@ -205,6 +208,51 @@ function FriendActions({ p }: { p: ProfileResponse }) {
         </button>
       );
   }
+}
+
+/** Block or report someone (not shown on your own profile). */
+function SafetyActions({ p }: { p: ProfileResponse }) {
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const blocked = useBlocked();
+  const [reporting, setReporting] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const u = p.user;
+  const isBlocked = !!blocked.data?.some((b) => b.id === u.id);
+
+  async function toggleBlock() {
+    setBusy(true);
+    try {
+      if (isBlocked) {
+        await del(`/api/blocks/${u.id}`);
+        toast(`Unblocked ${u.displayName}`);
+      } else {
+        await post('/api/blocks', { userId: u.id, name: u.displayName });
+        toast(`Blocked ${u.displayName}`);
+      }
+      await qc.invalidateQueries({ queryKey: blockedKey });
+      await invalidateSyncedData(qc);
+      if (!isBlocked) navigate(-1);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Something went wrong');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="row" style={{ marginTop: 6 }}>
+      <button className="btn ghost" disabled={busy || blocked.isPending} onClick={toggleBlock}>
+        {isBlocked ? 'Unblock' : 'Block'}
+      </button>
+      <button className="btn ghost" onClick={() => setReporting(true)}>
+        Report
+      </button>
+      {reporting && (
+        <ReportSheet userId={u.id} name={u.displayName} onClose={() => setReporting(false)} />
+      )}
+    </div>
+  );
 }
 
 function Record({ p }: { p: ProfileResponse }) {

@@ -45,6 +45,9 @@ const FeedItemPage = lazyPage(() =>
 );
 const JoinPage = lazyPage(() => import('./pages/Join').then((m) => ({ default: m.JoinPage })));
 const MePage = lazyPage(() => import('./pages/Me').then((m) => ({ default: m.MePage })));
+const BlockedPage = lazyPage(() =>
+  import('./pages/Blocked').then((m) => ({ default: m.BlockedPage })),
+);
 const NotificationSettingsPage = lazyPage(() =>
   import('./pages/NotificationSettings').then((m) => ({ default: m.NotificationSettingsPage })),
 );
@@ -415,6 +418,16 @@ export function App() {
                   <Private>
                     <NeedsAccount what="Notifications">
                       <NotificationsPage />
+                    </NeedsAccount>
+                  </Private>
+                }
+              />
+              <Route
+                path="/me/blocked"
+                element={
+                  <Private>
+                    <NeedsAccount what="Blocked people">
+                      <BlockedPage />
                     </NeedsAccount>
                   </Private>
                 }
