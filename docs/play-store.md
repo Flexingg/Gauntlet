@@ -43,7 +43,7 @@ GitHub release.
 - **App access:** _"Sign-in is optional. Today, Trends and Health Connect sync work on the device without an account ("Try it without an account"). To test friends and challenges, sign in with any Google account."_
 - **Target audience:** **13–15, 16–17, 18+** (do NOT tick under-13).
 - **Health Apps Declaration:** **Yes** — select **Activity and fitness**, **Nutrition and weight management**, and **Sleep management**.
-- **Health Connect Data Access Declaration (Read-only, 12 permissions):**
+- **Health Connect Data Access Declaration (Read-only, 14 permissions):**
   - `READ_STEPS`, `READ_DISTANCE`, `READ_ACTIVE_CALORIES_BURNED`, `READ_EXERCISE`, `READ_FLOORS_CLIMBED` — Display daily activity rings, personal trends, solo goals, and compute derived daily scores for private friend challenges the user chooses to join.
   - `READ_SLEEP` — Display personal sleep trends and sleep-stage summaries on-device, and score opt-in sleep challenges.
   - `READ_RESTING_HEART_RATE`, `READ_HEART_RATE_VARIABILITY`, `READ_VO2_MAX` — Display personal heart/recovery trends on-device and score opt-in fitness challenges.
