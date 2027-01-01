@@ -79,7 +79,7 @@ export function DayPage() {
   const [source, setSource] = useState<{ metric: string; label: string } | null>(null);
   const openSource = (m: { metric: string; label: string }) => setSource(m);
   return (
-    <Screen>
+    <Screen wide>
       <Header title="Day stats" back="/" />
       <div className="day-nav">
         <button
@@ -108,42 +108,46 @@ export function DayPage() {
           <div style={{ height: 240 }} />
         </SkeletonCard>
       ) : d ? (
-        <>
-          <div className="card day-rings">
-            <Rings values={ringValues(d.rings)} size={160} />
-            <RingLegend
-              rings={d.rings}
-              onSource={(r) => openSource({ metric: r.metric, label: r.label })}
-            />
-            <Link to="/day/rings" className="btn secondary day-edit">
-              Edit rings
-            </Link>
-          </div>
-          {d.sections.length > 0 && <StatSourceHint />}
-          {d.sections.length === 0 && (
-            <div className="list" style={{ marginTop: 16 }}>
-              <Empty title="Nothing recorded yet">
-                {shown === today
-                  ? 'Stats show up here as your sources sync.'
-                  : 'No stats were recorded for this day.'}
-              </Empty>
+        <div className="day-grid">
+          <div className="day-aside">
+            <div className="card day-rings">
+              <Rings values={ringValues(d.rings)} size={160} />
+              <RingLegend
+                rings={d.rings}
+                onSource={(r) => openSource({ metric: r.metric, label: r.label })}
+              />
+              <Link to="/day/rings" className="btn secondary day-edit">
+                Edit rings
+              </Link>
             </div>
-          )}
-          {d.sections.map((sec) => (
-            <section key={sec.key}>
-              <div className="lbl">{sec.label}</div>
-              <div className="list">
-                {sec.stats.map((s) => (
-                  <StatRow
-                    key={s.key}
-                    s={s}
-                    onSource={(x) => openSource({ metric: x.key, label: x.label })}
-                  />
-                ))}
+            {d.sections.length > 0 && <StatSourceHint />}
+          </div>
+          <div className="day-sections">
+            {d.sections.length === 0 && (
+              <div className="list" style={{ marginTop: 16 }}>
+                <Empty title="Nothing recorded yet">
+                  {shown === today
+                    ? 'Stats show up here as your sources sync.'
+                    : 'No stats were recorded for this day.'}
+                </Empty>
               </div>
-            </section>
-          ))}
-        </>
+            )}
+            {d.sections.map((sec) => (
+              <section key={sec.key}>
+                <div className="lbl">{sec.label}</div>
+                <div className="list">
+                  {sec.stats.map((s) => (
+                    <StatRow
+                      key={s.key}
+                      s={s}
+                      onSource={(x) => openSource({ metric: x.key, label: x.label })}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        </div>
       ) : null}
       {source && (
         <StatSourceSheet

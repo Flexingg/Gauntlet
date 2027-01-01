@@ -36,62 +36,70 @@ export function LoginPage() {
 
   return (
     <main
-      className="screen no-tabs"
+      className="screen no-tabs login-screen"
       style={{ display: 'flex', flexDirection: 'column', minHeight: '100dvh' }}
     >
-      <div style={{ marginTop: '12vh', marginBottom: 28 }}>
-        <img src="/icons/favicon.svg" width={64} height={64} alt="" style={{ borderRadius: 16 }} />
-        <h1 style={{ fontSize: 40, fontWeight: 900, letterSpacing: '-0.03em', marginTop: 18 }}>
-          Gauntlet
-        </h1>
-        {invited ? (
-          <p className="muted" style={{ marginTop: 6, fontSize: 15, lineHeight: 1.45 }}>
-            <b style={{ color: 'var(--text)' }}>You've been challenged.</b> Sign in to see the
-            challenge and join. It takes a few seconds; your health data stays on your phone.
-          </p>
-        ) : (
-          <p className="muted" style={{ marginTop: 6, fontSize: 15, lineHeight: 1.45 }}>
-            Fitness challenges with your friends, whatever watch or app they use. Your health data
-            stays on your phone: only the daily scores for challenges you join are shared.
-          </p>
+      <div className="login-card" style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+        <div className="login-hero" style={{ marginTop: '12vh', marginBottom: 28 }}>
+          <img
+            src="/icons/favicon.svg"
+            width={64}
+            height={64}
+            alt=""
+            style={{ borderRadius: 16 }}
+          />
+          <h1 style={{ fontSize: 40, fontWeight: 900, letterSpacing: '-0.03em', marginTop: 18 }}>
+            Gauntlet
+          </h1>
+          {invited ? (
+            <p className="muted" style={{ marginTop: 6, fontSize: 15, lineHeight: 1.45 }}>
+              <b style={{ color: 'var(--text)' }}>You've been challenged.</b> Sign in to see the
+              challenge and join. It takes a few seconds; your health data stays on your phone.
+            </p>
+          ) : (
+            <p className="muted" style={{ marginTop: 6, fontSize: 15, lineHeight: 1.45 }}>
+              Fitness challenges with your friends, whatever watch or app they use. Your health data
+              stays on your phone: only the daily scores for challenges you join are shared.
+            </p>
+          )}
+        </div>
+
+        <SignInButtons busy={busy} run={run} google={signInWithGoogle} apple={signInWithApple}>
+          {notice && <div className="notice">{notice}</div>}
+          <ErrorBox error={error} />
+        </SignInButtons>
+
+        {!invited && (
+          <>
+            <button
+              type="button"
+              className="btn ghost"
+              style={{ marginTop: 10 }}
+              disabled={busy !== null}
+              onClick={() => run('local', () => continueWithoutAccount())}
+            >
+              {busy === 'local' ? 'Starting…' : 'Try it without an account'}
+            </button>
+            <p className="muted" style={{ fontSize: 12, lineHeight: 1.5, marginTop: 8 }}>
+              Without an account you can see your own numbers and trends. Sign in any time to add
+              friends and start challenges.
+            </p>
+          </>
         )}
+
+        <p
+          className="muted"
+          style={{ marginTop: 'auto', paddingTop: 28, textAlign: 'center', fontSize: 12 }}
+        >
+          <a href={COR925_URLS.privacy} target="_blank" rel="noreferrer">
+            Privacy Policy
+          </a>
+          {' · '}
+          <a href={COR925_URLS.deleteAccount} target="_blank" rel="noreferrer">
+            Delete Account
+          </a>
+        </p>
       </div>
-
-      <SignInButtons busy={busy} run={run} google={signInWithGoogle} apple={signInWithApple}>
-        {notice && <div className="notice">{notice}</div>}
-        <ErrorBox error={error} />
-      </SignInButtons>
-
-      {!invited && (
-        <>
-          <button
-            type="button"
-            className="btn ghost"
-            style={{ marginTop: 10 }}
-            disabled={busy !== null}
-            onClick={() => run('local', () => continueWithoutAccount())}
-          >
-            {busy === 'local' ? 'Starting…' : 'Try it without an account'}
-          </button>
-          <p className="muted" style={{ fontSize: 12, lineHeight: 1.5, marginTop: 8 }}>
-            Without an account you can see your own numbers and trends. Sign in any time to add
-            friends and start challenges.
-          </p>
-        </>
-      )}
-
-      <p
-        className="muted"
-        style={{ marginTop: 'auto', paddingTop: 28, textAlign: 'center', fontSize: 12 }}
-      >
-        <a href={COR925_URLS.privacy} target="_blank" rel="noreferrer">
-          Privacy Policy
-        </a>
-        {' · '}
-        <a href={COR925_URLS.deleteAccount} target="_blank" rel="noreferrer">
-          Delete Account
-        </a>
-      </p>
     </main>
   );
 }

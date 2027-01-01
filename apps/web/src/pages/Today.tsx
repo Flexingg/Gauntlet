@@ -27,14 +27,14 @@ export function TodayPage() {
 
   const m = today.data?.metrics ?? [];
   return (
-    <Screen>
+    <Screen wide>
       <div className="hd">
         <h1>Today</h1>
         <div className="hd-actions">
           {!noAccount && (
             <Link
               to="/notifications"
-              className="bell-btn"
+              className="bell-btn today-hd-tablet-hide"
               aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
             >
               <Icon name="bell" size={20} />
@@ -46,83 +46,89 @@ export function TodayPage() {
             </Link>
           )}
           {!noAccount && <LevelPill />}
-          <Link to="/me" aria-label="Profile">
+          <Link to="/me" className="today-hd-tablet-hide" aria-label="Profile">
             {user && <Avatar user={user} size={36} me />}
           </Link>
         </div>
       </div>
       <ErrorBox error={today.error} />
-      {today.data && !today.data.hasSources && <ConnectSourceHero />}
-      {today.isPending ? (
-        <SkeletonCard>
-          <div className="row" style={{ gap: 16 }}>
-            <SkeletonLine width={110} height={110} style={{ borderRadius: '50%' }} />
-            <div className="grow stack" style={{ gap: 14 }}>
-              <SkeletonLine />
-              <SkeletonLine />
-              <SkeletonLine />
-            </div>
+      <div className="today-grid">
+        <div className="today-primary">
+          {today.data && !today.data.hasSources && <ConnectSourceHero />}
+          {today.isPending ? (
+            <SkeletonCard>
+              <div className="row" style={{ gap: 16 }}>
+                <SkeletonLine width={110} height={110} style={{ borderRadius: '50%' }} />
+                <div className="grow stack" style={{ gap: 14 }}>
+                  <SkeletonLine />
+                  <SkeletonLine />
+                  <SkeletonLine />
+                </div>
+              </div>
+            </SkeletonCard>
+          ) : (
+            today.data && <RingCard rings={ringsOfToday(today.data)} />
+          )}
+
+          <div style={{ marginTop: 12 }}>
+            {noAccount ? (
+              <Link to="/challenges" className="hero calm">
+                <div className="badge">
+                  <Icon name="trophy" />
+                </div>
+                <div className="grow">
+                  <small>Friends &amp; challenges</small>
+                  <b>Sign in to compete</b>
+                </div>
+              </Link>
+            ) : today.data?.featured ? (
+              <ChallengeHero c={today.data.featured} />
+            ) : today.isSuccess && today.data.hasSources ? (
+              <Link to="/c/new" className="hero calm">
+                <div className="badge">
+                  <Icon name="plus" />
+                </div>
+                <div className="grow">
+                  <small>No active challenge</small>
+                  <b>Throw down the gauntlet</b>
+                </div>
+              </Link>
+            ) : null}
           </div>
-        </SkeletonCard>
-      ) : (
-        today.data && <RingCard rings={ringsOfToday(today.data)} />
-      )}
 
-      <div style={{ marginTop: 12 }}>
-        {noAccount ? (
-          <Link to="/challenges" className="hero calm">
-            <div className="badge">
-              <Icon name="trophy" />
-            </div>
-            <div className="grow">
-              <small>Friends &amp; challenges</small>
-              <b>Sign in to compete</b>
-            </div>
-          </Link>
-        ) : today.data?.featured ? (
-          <ChallengeHero c={today.data.featured} />
-        ) : today.isSuccess && today.data.hasSources ? (
-          <Link to="/c/new" className="hero calm">
-            <div className="badge">
-              <Icon name="plus" />
-            </div>
-            <div className="grow">
-              <small>No active challenge</small>
-              <b>Throw down the gauntlet</b>
-            </div>
-          </Link>
-        ) : null}
-      </div>
+          {!noAccount && <TodayCards />}
+        </div>
 
-      {!noAccount && <TodayCards />}
-
-      <div className="lbl">
-        <span>Today</span>
-        <button
-          onClick={() => void sync()}
-          disabled={syncing}
-          aria-label="Sync now"
-          className="row sync-btn"
-          style={{ gap: 5 }}
-        >
-          <Icon name="refresh" size={14} className={syncing ? 'spin' : undefined} />
-          {syncing ? 'Syncing…' : `Synced ${timeAgo(today.data?.lastSyncedAt)}`}
-        </button>
-      </div>
-      <div className="list">
-        {m.map((x) => (
-          <div key={x.key} className="item" style={{ minHeight: 52 }}>
-            <span className="grow t">{x.label}</span>
-            <span className="v num">
-              {x.value == null
-                ? '–'
-                : x.key === 'distance'
-                  ? fmtQty(x.value, x.unit, 1, false)
-                  : fmtInt(x.value)}
-              {x.unit && x.value != null ? ` ${unitLabel(x.unit)}` : ''}
-            </span>
+        <div className="today-metrics">
+          <div className="lbl">
+            <span>Today</span>
+            <button
+              onClick={() => void sync()}
+              disabled={syncing}
+              aria-label="Sync now"
+              className="row sync-btn"
+              style={{ gap: 5 }}
+            >
+              <Icon name="refresh" size={14} className={syncing ? 'spin' : undefined} />
+              {syncing ? 'Syncing…' : `Synced ${timeAgo(today.data?.lastSyncedAt)}`}
+            </button>
           </div>
-        ))}
+          <div className="list">
+            {m.map((x) => (
+              <div key={x.key} className="item" style={{ minHeight: 52 }}>
+                <span className="grow t">{x.label}</span>
+                <span className="v num">
+                  {x.value == null
+                    ? '–'
+                    : x.key === 'distance'
+                      ? fmtQty(x.value, x.unit, 1, false)
+                      : fmtInt(x.value)}
+                  {x.unit && x.value != null ? ` ${unitLabel(x.unit)}` : ''}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </Screen>
   );

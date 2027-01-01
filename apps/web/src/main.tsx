@@ -9,6 +9,7 @@ import { initTheme } from './lib/theme';
 import { installNetworkRecovery, queryClient } from './lib/queryClient';
 import '@fontsource-variable/archivo/wdth.css';
 import './styles/global.css';
+import './styles/responsive.css';
 
 initTheme();
 

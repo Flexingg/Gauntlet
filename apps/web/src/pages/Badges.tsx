@@ -143,7 +143,7 @@ export function BadgesPage() {
   const first = data?.user.displayName.split(' ')[0] ?? 'Their';
 
   return (
-    <Screen>
+    <Screen wide>
       <Header title={own ? 'Badges' : `${first}'s badges`} back />
       <ErrorBox error={q.error} />
       {q.isPending && (
