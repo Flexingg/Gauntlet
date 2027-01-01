@@ -21,10 +21,10 @@ export function GetTheApp() {
         same account: this challenge will be waiting.
       </small>
       {iphone ? (
-        <small className="muted">The iPhone app is coming soon.</small>
+        <small className="muted">The iPhone &amp; iPad app is in App Store review now.</small>
       ) : (
-        <a className="btn" href={COR925_URLS.playStore} target="_blank" rel="noreferrer">
-          Get it on Google Play
+        <a className="btn" href={COR925_URLS.androidBeta} target="_blank" rel="noreferrer">
+          Join the Android beta
         </a>
       )}
     </div>
