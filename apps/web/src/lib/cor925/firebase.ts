@@ -29,6 +29,7 @@ import {
   updateDoc,
   type Firestore,
 } from 'firebase/firestore';
+import { googleSignInError } from './googleSignInError';
 import { isNative, platform } from '../platform';
 import {
   COR925_APP_KEY,
@@ -126,6 +127,8 @@ export async function signInWithGoogleCor925(): Promise<User> {
     const { idToken } = await GoogleAuth.signIn({
       webClientId: COR925_WEB_CLIENT_ID,
       iosClientId: COR925_IOS_CLIENT_ID,
+    }).catch((error: unknown) => {
+      throw googleSignInError(error);
     });
     const cred = GoogleAuthProvider.credential(idToken);
     const res = await signInWithCredential(auth, cred);

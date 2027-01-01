@@ -153,20 +153,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const cloudSignIn = useCallback(
     async (how: 'google' | 'apple') => {
+      // The calling screen renders sign-in failures. Notices are for session changes only.
+      setNotice(null);
       const fb = await import('./cor925/firebase');
-      try {
-        const u =
-          how === 'google' ? await fb.signInWithGoogleCor925() : await fb.signInWithAppleCor925();
-        const a = accountOf(u);
-        await saveAccount(a);
-        qc.clear();
-        await adopt(a);
-        await afterCloudSignIn(a);
-        await signedIn(a);
-      } catch (err) {
-        setNotice(err instanceof Error ? err.message : 'Sign-in did not finish.');
-        throw err;
-      }
+      const u =
+        how === 'google' ? await fb.signInWithGoogleCor925() : await fb.signInWithAppleCor925();
+      const a = accountOf(u);
+      await saveAccount(a);
+      qc.clear();
+      await adopt(a);
+      await afterCloudSignIn(a);
+      await signedIn(a);
     },
     [qc, signedIn],
   );

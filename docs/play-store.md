@@ -23,6 +23,8 @@ GitHub release.
    - Debug keystore (for local testing)
    - Upload keystore (`GAUNTLET_KEYSTORE_PATH`)
    - **Play App Signing** certificate (Play Console → Setup → App signing) after the first upload — required for Google Sign-In on Play installs.
+   - In Play Console, open **Protected with Play → Play Store protection → Show details → Manage Play app signing**. Copy the in-use app signing certificate fingerprints (Classical key), separate from the upload key. Repeat after a key change.
+   - If a Play install reports `[16] Account reauth failed`, compare those fingerprints with Firebase before rebuilding. Test **Continue with Google** on a Play-installed copy. A GitHub APK only tests the upload key.
 3. Deploy updated rules and site from `Flexingg/cor925`:
    ```bash
    npm run deploy:rules
