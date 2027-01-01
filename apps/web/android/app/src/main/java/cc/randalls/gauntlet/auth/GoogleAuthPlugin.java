@@ -16,6 +16,7 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 
@@ -39,10 +40,18 @@ public class GoogleAuthPlugin extends Plugin {
             return;
         }
 
-        GetSignInWithGoogleOption option = new GetSignInWithGoogleOption.Builder(webClientId).build();
-        GetCredentialRequest request = new GetCredentialRequest.Builder()
-                .addCredentialOption(option)
-                .build();
+        GetCredentialRequest.Builder builder = new GetCredentialRequest.Builder();
+        if (Boolean.TRUE.equals(call.getBoolean("useAccountSheet", false))) {
+            // User explicitly retried after the button flow failed to reauthenticate.
+            builder.addCredentialOption(new GetGoogleIdOption.Builder()
+                    .setServerClientId(webClientId)
+                    .setFilterByAuthorizedAccounts(false)
+                    .setAutoSelectEnabled(false)
+                    .build());
+        } else {
+            builder.addCredentialOption(new GetSignInWithGoogleOption.Builder(webClientId).build());
+        }
+        GetCredentialRequest request = builder.build();
 
         CredentialManager manager = CredentialManager.create(activity);
         manager.getCredentialAsync(

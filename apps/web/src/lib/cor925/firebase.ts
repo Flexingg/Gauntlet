@@ -29,7 +29,7 @@ import {
   updateDoc,
   type Firestore,
 } from 'firebase/firestore';
-import { googleSignInError } from './googleSignInError';
+import { createGoogleSignIn } from './googleSignInError';
 import { isNative, platform } from '../platform';
 import {
   COR925_APP_KEY,
@@ -41,9 +41,21 @@ import {
 
 interface GoogleAuthNative {
   /** Android uses `webClientId`; iPhone signs in with its own `iosClientId`. */
-  signIn(opts: { webClientId: string; iosClientId?: string }): Promise<{ idToken: string }>;
+  signIn(opts: {
+    webClientId: string;
+    iosClientId?: string;
+    useAccountSheet?: boolean;
+  }): Promise<{ idToken: string }>;
 }
 const GoogleAuth = registerPlugin<GoogleAuthNative>('GoogleAuth');
+
+const nativeGoogleSignIn = createGoogleSignIn((useAccountSheet) =>
+  GoogleAuth.signIn({
+    webClientId: COR925_WEB_CLIENT_ID,
+    iosClientId: COR925_IOS_CLIENT_ID,
+    useAccountSheet,
+  }),
+);
 
 /** iPhone: Sign in with Apple through the system sheet (packages/ios-native). */
 interface AppleAuthNative {
@@ -124,12 +136,7 @@ export async function signInWithGoogleCor925(): Promise<User> {
     const token = JSON.stringify({ ...testUser, email_verified: true });
     user = (await signInWithCredential(auth, GoogleAuthProvider.credential(token))).user;
   } else if (isNative && (platform === 'android' || platform === 'ios')) {
-    const { idToken } = await GoogleAuth.signIn({
-      webClientId: COR925_WEB_CLIENT_ID,
-      iosClientId: COR925_IOS_CLIENT_ID,
-    }).catch((error: unknown) => {
-      throw googleSignInError(error);
-    });
+    const { idToken } = await nativeGoogleSignIn(platform === 'android');
     const cred = GoogleAuthProvider.credential(idToken);
     const res = await signInWithCredential(auth, cred);
     user = res.user;
