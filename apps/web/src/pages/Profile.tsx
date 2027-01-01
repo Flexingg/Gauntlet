@@ -33,7 +33,7 @@ export function ProfilePage() {
   const p = q.data;
 
   return (
-    <Screen>
+    <Screen wide>
       <Header title={p ? (p.user.friendship === 'me' ? 'Your profile' : 'Profile') : ''} back />
       {q.error instanceof ApiError && q.error.status === 404 ? (
         <div className="list">
@@ -62,18 +62,24 @@ export function ProfilePage() {
       {p && (
         <div className="stack" style={{ gap: 14 }}>
           <Identity p={p} />
-          <Record p={p} />
-          <TrophyBoard p={p} />
-          {p.user.friendship !== 'me' && <HeadToHead userId={p.user.id} />}
-          {/* Same rule as the all-time stats: yours always, others only if they share. */}
-          {p.stats && (
-            <CalendarHeatmap
-              userId={p.user.id}
-              name={p.user.friendship === 'me' ? undefined : p.user.displayName.split(' ')[0]}
-            />
-          )}
-          <Stats p={p} />
-          {p.user.friendship !== 'me' && <SafetyActions p={p} />}
+          <div className="profile-grid">
+            <div className="stack" style={{ gap: 14 }}>
+              <Record p={p} />
+              <TrophyBoard p={p} />
+              {p.user.friendship !== 'me' && <HeadToHead userId={p.user.id} />}
+            </div>
+            <div className="stack" style={{ gap: 14 }}>
+              {/* Same rule as the all-time stats: yours always, others only if they share. */}
+              {p.stats && (
+                <CalendarHeatmap
+                  userId={p.user.id}
+                  name={p.user.friendship === 'me' ? undefined : p.user.displayName.split(' ')[0]}
+                />
+              )}
+              <Stats p={p} />
+              {p.user.friendship !== 'me' && <SafetyActions p={p} />}
+            </div>
+          </div>
         </div>
       )}
     </Screen>

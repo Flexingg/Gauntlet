@@ -57,7 +57,7 @@ export function MePage() {
   }
 
   return (
-    <Screen>
+    <Screen wide>
       <Header title="Profile" back="/" />
       <div className="row" style={{ marginBottom: 18 }}>
         <Avatar user={user} size={64} me />
@@ -70,105 +70,111 @@ export function MePage() {
         {!noAccount && <LevelPill />}
       </div>
       <ErrorBox error={error} />
-      <div className="lbl">Display name</div>
-      <label className="input">
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          onBlur={saveName}
-          maxLength={40}
-          aria-label="Display name"
-        />
-        <span>Shown to friends</span>
-      </label>
-
-      <div className="lbl">Settings</div>
-      <div className="list">
-        {!noAccount && (
-          <Link to={`/u/${user.id}`} className="item">
-            <Icon name="trophy" size={20} />
-            <div className="grow t">Your profile, trophies & stats</div>
-            <Icon name="chevron" size={18} />
-          </Link>
-        )}
-        {!noAccount && (
-          <Link to="/badges" className="item">
-            <Icon name="target" size={20} />
-            <div className="grow t">Badges & level</div>
-            <LevelChip level={user.level} />
-            <Icon name="chevron" size={18} />
-          </Link>
-        )}
-        {!noAccount && (
-          <Link to="/me/notifications" className="item">
-            <Icon name="bell" size={20} />
-            <div className="grow t">Notifications</div>
-            <Icon name="chevron" size={18} />
-          </Link>
-        )}
-        {!noAccount && (
-          <Link to="/me/blocked" className="item">
-            <Icon name="close" size={20} />
-            <div className="grow t">Blocked people</div>
-            <Icon name="chevron" size={18} />
-          </Link>
-        )}
-        <Link to="/sources" className="item">
-          <Icon name="settings" size={20} />
-          <div className="grow t">Data sources & privacy</div>
-          <Icon name="chevron" size={18} />
-        </Link>
-        {isNative && (
-          <div className="item">
-            <Icon name="pulse" size={20} />
-            <div className="grow">
-              <div className="t">Vibration</div>
-              <small>A little buzz when you react, refresh or take the lead</small>
-            </div>
-            <Toggle
-              checked={vibration}
-              onChange={(on) => {
-                setVibrationOn(on);
-                void setVibration(on);
-              }}
-              label="Vibration"
+      <div className="me-grid">
+        <div className="me-col">
+          <div className="lbl">Display name</div>
+          <label className="input">
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onBlur={saveName}
+              maxLength={40}
+              aria-label="Display name"
             />
-          </div>
-        )}
-        <div className="item">
-          <Icon name="today" size={20} />
-          <div className="grow">
-            <div className="t">Time zone</div>
-            <small>{user.timezone}</small>
+            <span>Shown to friends</span>
+          </label>
+
+          <div className="lbl">Settings</div>
+          <div className="list">
+            {!noAccount && (
+              <Link to={`/u/${user.id}`} className="item">
+                <Icon name="trophy" size={20} />
+                <div className="grow t">Your profile, trophies & stats</div>
+                <Icon name="chevron" size={18} />
+              </Link>
+            )}
+            {!noAccount && (
+              <Link to="/badges" className="item">
+                <Icon name="target" size={20} />
+                <div className="grow t">Badges & level</div>
+                <LevelChip level={user.level} />
+                <Icon name="chevron" size={18} />
+              </Link>
+            )}
+            {!noAccount && (
+              <Link to="/me/notifications" className="item">
+                <Icon name="bell" size={20} />
+                <div className="grow t">Notifications</div>
+                <Icon name="chevron" size={18} />
+              </Link>
+            )}
+            {!noAccount && (
+              <Link to="/me/blocked" className="item">
+                <Icon name="close" size={20} />
+                <div className="grow t">Blocked people</div>
+                <Icon name="chevron" size={18} />
+              </Link>
+            )}
+            <Link to="/sources" className="item">
+              <Icon name="settings" size={20} />
+              <div className="grow t">Data sources & privacy</div>
+              <Icon name="chevron" size={18} />
+            </Link>
+            {isNative && (
+              <div className="item">
+                <Icon name="pulse" size={20} />
+                <div className="grow">
+                  <div className="t">Vibration</div>
+                  <small>A little buzz when you react, refresh or take the lead</small>
+                </div>
+                <Toggle
+                  checked={vibration}
+                  onChange={(on) => {
+                    setVibrationOn(on);
+                    void setVibration(on);
+                  }}
+                  label="Vibration"
+                />
+              </div>
+            )}
+            <div className="item">
+              <Icon name="today" size={20} />
+              <div className="grow">
+                <div className="t">Time zone</div>
+                <small>{user.timezone}</small>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <DisplaySettings />
-      <ThemeSettings />
-      <PastReviews />
+        <div className="me-col">
+          <DisplaySettings />
+          <ThemeSettings />
+          <PastReviews />
 
-      <div className="stack" style={{ marginTop: 24 }}>
-        <button
-          className="btn secondary"
-          onClick={async () => {
-            await logout();
-            navigate('/login');
-          }}
-        >
-          {noAccount ? 'Leave' : 'Sign out'}
-        </button>
-        <button className="btn danger" onClick={deleteAccount}>
-          {noAccount ? 'Delete data on this phone' : 'Delete my Gauntlet data'}
-        </button>
+          <div className="stack" style={{ marginTop: 24 }}>
+            <button
+              className="btn secondary"
+              onClick={async () => {
+                await logout();
+                navigate('/login');
+              }}
+            >
+              {noAccount ? 'Leave' : 'Sign out'}
+            </button>
+            <button className="btn danger" onClick={deleteAccount}>
+              {noAccount ? 'Delete data on this phone' : 'Delete my Gauntlet data'}
+            </button>
+          </div>
+          <LegalLinks />
+          {!noAccount && (
+            <p className="muted center" style={{ fontSize: 12, lineHeight: 1.5 }}>
+              Your Cor925 account is shared with other Cor925 apps. To delete the account itself,
+              use Delete account above.
+            </p>
+          )}
+        </div>
       </div>
-      <LegalLinks />
-      {!noAccount && (
-        <p className="muted center" style={{ fontSize: 12, lineHeight: 1.5 }}>
-          Your Cor925 account is shared with other Cor925 apps. To delete the account itself, use
-          Delete account above.
-        </p>
-      )}
     </Screen>
   );
 }

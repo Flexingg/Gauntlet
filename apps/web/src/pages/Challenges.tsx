@@ -22,7 +22,7 @@ export function ChallengesPage() {
   ];
 
   return (
-    <Screen>
+    <Screen wide>
       <Header
         title="Challenges"
         action={
@@ -36,7 +36,9 @@ export function ChallengesPage() {
           </Link>
         }
       />
-      <Seg label="Show" value={tab} onChange={setTab} options={tabOptions} />
+      <div className="seg-compact">
+        <Seg label="Show" value={tab} onChange={setTab} options={tabOptions} />
+      </div>
       <div style={{ height: 14 }} />
       {
         <>
@@ -80,7 +82,7 @@ export function ChallengesPage() {
 
 function ChallengeList({ items }: { items: ChallengeSummary[] }) {
   return (
-    <div className="list">
+    <div className="list challenge-list">
       {items.map((c) => (
         <Link
           key={c.id}

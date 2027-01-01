@@ -5,6 +5,7 @@ import { Link, NavLink, useNavigate } from 'react-router';
 import { useAuth } from '../lib/auth';
 import { ApiError, post } from '../lib/api';
 import { fmtDate } from '../lib/format';
+import { useUnreadCount } from '../lib/notifyQueries';
 import { isOfflineError } from '../lib/retryPolicy';
 import { errorHasData } from '../lib/staleError';
 import { attachToastHost, DEFAULT_TOAST_MS, toast, type ToastState } from '../lib/toast';
@@ -36,6 +37,10 @@ export function Avatar({
 }
 
 export function TabBar() {
+  const { user, mode } = useAuth();
+  const noAccount = mode === 'local';
+  const unread = useUnreadCount(!noAccount);
+  const unreadCount = unread.data?.count ?? 0;
   const tabs = [
     { to: '/', label: 'Today', icon: 'today' as const, end: true },
     { to: '/challenges', label: 'Challenges', icon: 'trophy' as const },
@@ -44,28 +49,74 @@ export function TabBar() {
   ];
   return (
     <nav className="tabbar" aria-label="Main">
-      {tabs.map((t) => (
-        <NavLink
-          key={t.to}
-          to={t.to}
-          end={t.end}
-          className={({ isActive }) => (isActive ? 'active' : '')}
-        >
-          <Icon name={t.icon} />
-          {t.label}
-        </NavLink>
-      ))}
+      <Link to="/" className="rail-brand" aria-label="Gauntlet">
+        <img src="/icons/favicon.svg" width={34} height={34} alt="" />
+        <span className="rail-brand-name">Gauntlet</span>
+      </Link>
+      <div className="tabbar-links">
+        {tabs.map((t) => (
+          <NavLink
+            key={t.to}
+            to={t.to}
+            end={t.end}
+            className={({ isActive }) => (isActive ? 'active' : '')}
+          >
+            <Icon name={t.icon} />
+            <span>{t.label}</span>
+          </NavLink>
+        ))}
+      </div>
+      <div className="rail-foot">
+        {!noAccount && (
+          <NavLink
+            to="/notifications"
+            className={({ isActive }) => (isActive ? 'active' : '')}
+            aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+          >
+            <span className="rail-icon-wrap">
+              <Icon name="bell" size={20} />
+              {unreadCount > 0 && (
+                <span className="rail-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>
+              )}
+            </span>
+            <span>Alerts</span>
+          </NavLink>
+        )}
+        {user && (
+          <NavLink
+            to="/me"
+            className={({ isActive }) => `rail-user${isActive ? ' active' : ''}`}
+            aria-label="Profile"
+          >
+            <Avatar user={user} size={32} me />
+            <span className="rail-user-meta">
+              <b className="ellipsis">{user.displayName}</b>
+              <small>{noAccount ? 'On this device' : 'Profile & settings'}</small>
+            </span>
+          </NavLink>
+        )}
+      </div>
     </nav>
   );
 }
 
-export function Screen({ children, tabs = true }: { children: ReactNode; tabs?: boolean }) {
+export function Screen({
+  children,
+  tabs = true,
+  wide = false,
+}: {
+  children: ReactNode;
+  tabs?: boolean;
+  wide?: boolean;
+}) {
   return (
     <>
-      <main className={`screen${tabs ? '' : ' no-tabs'}`}>
-        <DemoBanner />
-        <DeletionBanner />
-        {children}
+      <main className={`screen${tabs ? '' : ' no-tabs'}${wide ? ' wide' : ''}`}>
+        <div className="screen-inner">
+          <DemoBanner />
+          <DeletionBanner />
+          {children}
+        </div>
       </main>
       {tabs && <TabBar />}
     </>

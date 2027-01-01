@@ -97,7 +97,7 @@ export function ChallengeDetailPage() {
   }
 
   return (
-    <Screen>
+    <Screen wide>
       <Header
         title={c?.name ?? ' '}
         back="/challenges"
@@ -255,135 +255,157 @@ export function ChallengeDetailPage() {
               . Only your % is shown.
             </p>
           )}
-          {solo ? (
-            <SoloCard c={c} />
-          ) : (
-            <>
-              <TeamLeaderboard c={c} showScores />
-              {!c.teams && <Podium challenge={c} />}
-              {c.teams && c.standings.length > 0 && (
-                <div className="lbl">
-                  <span>People</span>
+          <div className="detail-grid">
+            <div className="detail-col">
+              {solo ? (
+                <SoloCard c={c} />
+              ) : (
+                <>
+                  <TeamLeaderboard c={c} showScores />
+                  {!c.teams && <Podium challenge={c} />}
+                  {c.teams && c.standings.length > 0 && (
+                    <div className="lbl">
+                      <span>People</span>
+                    </div>
+                  )}
+                  {c.standings.length > 0 ? (
+                    <StandingsList challenge={c} showToday={c.status === 'active'} />
+                  ) : (
+                    <div className="notice">Nobody has joined yet.</div>
+                  )}
+                </>
+              )}
+
+              {canSwitchTeam && c.teams && (
+                <div className="card stack" style={{ marginTop: 14, gap: 10 }}>
+                  <b>Your team</b>
+                  <TeamPicker
+                    teams={c.teams}
+                    value={c.myTeamId ?? null}
+                    disabled={busy}
+                    onChange={(teamId) =>
+                      act(() => post(`/api/challenges/${id}/respond`, { accept: true, teamId }))
+                    }
+                  />
+                  <small className="muted">You can switch until the challenge starts.</small>
                 </div>
               )}
-              {c.standings.length > 0 ? (
-                <StandingsList challenge={c} showToday={c.status === 'active'} />
-              ) : (
-                <div className="notice">Nobody has joined yet.</div>
+              {c.teams && c.createdBy === user?.id && c.status === 'upcoming' && (
+                <ArrangeTeams c={c} />
               )}
-            </>
-          )}
-
-          {progress.data && progress.data.dates.length > 0 && (
-            <>
-              <div className="lbl">Progress</div>
-              <div className="card">
-                <ProgressChart
-                  data={progress.data}
-                  format={(v) => fmtSolo(v, progress.data!.valueKind, c)}
-                  axis={
-                    c.unit === 'time' && progress.data.valueKind === 'metric'
-                      ? formatRaceTime
-                      : undefined
-                  }
-                  scale={
-                    progress.data.valueKind === 'metric'
-                      ? toDisplayUnit(1, c.unit, 0, getDisplay().units).value
-                      : 1
-                  }
-                />
-              </div>
-            </>
-          )}
-
-          {canSwitchTeam && c.teams && (
-            <div className="card stack" style={{ marginTop: 14, gap: 10 }}>
-              <b>Your team</b>
-              <TeamPicker
-                teams={c.teams}
-                value={c.myTeamId ?? null}
-                disabled={busy}
-                onChange={(teamId) =>
-                  act(() => post(`/api/challenges/${id}/respond`, { accept: true, teamId }))
-                }
-              />
-              <small className="muted">You can switch until the challenge starts.</small>
             </div>
-          )}
-          {c.teams && c.createdBy === user?.id && c.status === 'upcoming' && <ArrangeTeams c={c} />}
-          <SeriesCard c={c} />
 
-          {c.showEvents && c.myState === 'joined' && <ChallengeEvents c={c} />}
+            <div className="detail-col">
+              {progress.data && progress.data.dates.length > 0 && (
+                <>
+                  <div className="lbl">Progress</div>
+                  <div className="card">
+                    <ProgressChart
+                      data={progress.data}
+                      format={(v) => fmtSolo(v, progress.data!.valueKind, c)}
+                      axis={
+                        c.unit === 'time' && progress.data.valueKind === 'metric'
+                          ? formatRaceTime
+                          : undefined
+                      }
+                      scale={
+                        progress.data.valueKind === 'metric'
+                          ? toDisplayUnit(1, c.unit, 0, getDisplay().units).value
+                          : 1
+                      }
+                    />
+                  </div>
+                </>
+              )}
 
-          {c.invited.length > 0 && (
-            <p className="muted" style={{ fontSize: 13, marginTop: 10 }}>
-              Waiting on {c.invited.map((u) => u.displayName.split(' ')[0]).join(', ')}
-            </p>
-          )}
+              <SeriesCard c={c} />
 
-          {c.status !== 'completed' && c.myState === 'joined' && (
-            <div className="stack" style={{ marginTop: 20 }}>
-              {!solo && (
-                <button className="btn" onClick={() => invite().catch(setError)}>
-                  <Icon name="share" size={18} /> Invite friends
+              {c.showEvents && c.myState === 'joined' && <ChallengeEvents c={c} />}
+
+              {c.invited.length > 0 && (
+                <p className="muted" style={{ fontSize: 13, marginTop: 10 }}>
+                  Waiting on {c.invited.map((u) => u.displayName.split(' ')[0]).join(', ')}
+                </p>
+              )}
+
+              {c.status !== 'completed' && c.myState === 'joined' && (
+                <div className="stack" style={{ marginTop: 20 }}>
+                  {!solo && (
+                    <button className="btn" onClick={() => invite().catch(setError)}>
+                      <Icon name="share" size={18} /> Invite friends
+                    </button>
+                  )}
+                  {!solo && (
+                    <button className="btn secondary" onClick={() => showQr().catch(setError)}>
+                      Show QR code
+                    </button>
+                  )}
+                  {c.createdBy === user?.id && (c.status === 'upcoming' || solo) ? (
+                    <button
+                      className="btn ghost"
+                      disabled={busy}
+                      onClick={() =>
+                        act(async () => {
+                          await del(`/api/challenges/${id}`);
+                          navigate('/challenges');
+                        })
+                      }
+                    >
+                      {solo ? 'Delete this solo challenge' : 'Delete challenge'}
+                    </button>
+                  ) : (
+                    <button
+                      className="btn ghost"
+                      disabled={busy}
+                      onClick={() => {
+                        // No "Are you sure?": leave now, send it in 5 s unless undone.
+                        deferAction({
+                          key: `leave:${id}`,
+                          message: `Left ${c.name}`,
+                          commit: () => post(`/api/challenges/${id}/leave`),
+                          settle: (err) => {
+                            if (err)
+                              toast(err instanceof Error ? err.message : 'Something went wrong');
+                            qc.removeQueries({ queryKey: keys.challenge(id) });
+                            void invalidateSyncedData(qc);
+                          },
+                        });
+                        navigate('/challenges');
+                      }}
+                    >
+                      Leave challenge
+                    </button>
+                  )}
+                </div>
+              )}
+              {c.status === 'completed' && c.myState === 'joined' && (
+                <button className="btn" style={{ marginTop: 14 }} disabled={busy} onClick={rematch}>
+                  {busy ? <span className="spinner" /> : solo ? 'Run it again' : 'Rematch'}
                 </button>
               )}
-              {!solo && (
-                <button className="btn secondary" onClick={() => showQr().catch(setError)}>
-                  Show QR code
-                </button>
-              )}
-              {c.createdBy === user?.id && (c.status === 'upcoming' || solo) ? (
+              {!solo && user && c.createdBy !== user.id && (
                 <button
                   className="btn ghost"
+                  style={{ marginTop: 8 }}
+                  onClick={() => setReporting(true)}
+                >
+                  Report this challenge
+                </button>
+              )}
+              {user?.isAdmin && c.visibility === 'public' && c.status !== 'completed' && (
+                <button
+                  className="btn ghost"
+                  style={{ marginTop: 8 }}
                   disabled={busy}
                   onClick={() =>
-                    act(async () => {
-                      await del(`/api/challenges/${id}`);
-                      navigate('/challenges');
-                    })
+                    act(() => patch(`/api/challenges/${id}/featured`, { featured: !c.featured }))
                   }
                 >
-                  {solo ? 'Delete this solo challenge' : 'Delete challenge'}
-                </button>
-              ) : (
-                <button
-                  className="btn ghost"
-                  disabled={busy}
-                  onClick={() => {
-                    // No "Are you sure?": leave now, send it in 5 s unless undone.
-                    deferAction({
-                      key: `leave:${id}`,
-                      message: `Left ${c.name}`,
-                      commit: () => post(`/api/challenges/${id}/leave`),
-                      settle: (err) => {
-                        if (err) toast(err instanceof Error ? err.message : 'Something went wrong');
-                        qc.removeQueries({ queryKey: keys.challenge(id) });
-                        void invalidateSyncedData(qc);
-                      },
-                    });
-                    navigate('/challenges');
-                  }}
-                >
-                  Leave challenge
+                  {c.featured ? 'Unfeature' : 'Feature in Discover'}
                 </button>
               )}
             </div>
-          )}
-          {c.status === 'completed' && c.myState === 'joined' && (
-            <button className="btn" style={{ marginTop: 14 }} disabled={busy} onClick={rematch}>
-              {busy ? <span className="spinner" /> : solo ? 'Run it again' : 'Rematch'}
-            </button>
-          )}
-          {!solo && user && c.createdBy !== user.id && (
-            <button
-              className="btn ghost"
-              style={{ marginTop: 8 }}
-              onClick={() => setReporting(true)}
-            >
-              Report this challenge
-            </button>
-          )}
+          </div>
           {reporting && (
             <ReportSheet
               userId={c.createdBy}
@@ -402,18 +424,6 @@ export function ChallengeDetailPage() {
               expiresAt={qr.expiresAt}
               onClose={() => setQr(null)}
             />
-          )}
-          {user?.isAdmin && c.visibility === 'public' && c.status !== 'completed' && (
-            <button
-              className="btn ghost"
-              style={{ marginTop: 8 }}
-              disabled={busy}
-              onClick={() =>
-                act(() => patch(`/api/challenges/${id}/featured`, { featured: !c.featured }))
-              }
-            >
-              {c.featured ? 'Unfeature' : 'Feature in Discover'}
-            </button>
           )}
         </>
       )}

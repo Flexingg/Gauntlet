@@ -67,28 +67,32 @@ export function TrendsPage() {
     range === 'week' ? 'this week' : range === 'month' ? 'last 30 days' : 'last 7 days';
 
   return (
-    <Screen>
+    <Screen wide>
       <Header title="Trends" />
-      <Seg
-        label="Range"
-        value={range}
-        onChange={setRange}
-        options={[
-          { value: 'day', label: '7 days' },
-          { value: 'week', label: 'Week' },
-          { value: 'month', label: 'Month' },
-        ]}
-      />
-      <div style={{ height: 12 }} />
+      <div className="seg-compact">
+        <Seg
+          label="Range"
+          value={range}
+          onChange={setRange}
+          options={[
+            { value: 'day', label: '7 days' },
+            { value: 'week', label: 'Week' },
+            { value: 'month', label: 'Month' },
+          ]}
+        />
+      </div>
+      <div style={{ height: 14 }} />
       <ErrorBox error={q.error} />
-      {q.isPending ? (
-        <SkeletonGroup>
-          <SkeletonChart height={150} />
-          <SkeletonList rows={3} avatar={null} />
-        </SkeletonGroup>
-      ) : (
-        t && (
-          <div className="card">
+      <div className="trends-grid">
+        <div className="trends-main">
+          {q.isPending ? (
+            <SkeletonGroup>
+              <SkeletonChart height={150} />
+              <SkeletonList rows={3} avatar={null} />
+            </SkeletonGroup>
+          ) : (
+            t && (
+              <div className="card">
             <label className="lbl" style={{ margin: 0 }}>
               <select
                 value={metric}
@@ -185,39 +189,6 @@ export function TrendsPage() {
         )
       )}
 
-      {overview.data && overview.data.items.length > 0 && (
-        <>
-          <div className="lbl">All stats · {rangeName}</div>
-          <div className="list" aria-label="All stats">
-            {overview.data.items.map((i) => (
-              <button
-                key={i.key}
-                className={`item${i.key === metric ? ' me' : ''}`}
-                aria-pressed={i.key === metric}
-                onClick={() => {
-                  setMetric(i.key);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-              >
-                <div className="grow" style={{ textAlign: 'left' }}>
-                  <div className="t ellipsis">{i.label}</div>
-                  <small>{GROUP_LABEL.get(i.group)}</small>
-                </div>
-                <div style={{ textAlign: 'right' }}>
-                  <div className="v num">{overviewValue(i, units)}</div>
-                  {i.changePct != null && (
-                    <small className="muted num">
-                      {i.changePct >= 0 ? '+' : ''}
-                      {fmtNum(i.changePct)}%
-                    </small>
-                  )}
-                </div>
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-
       {t?.rankHistory && t.rankHistory.points.length > 0 && (
         <>
           <div className="lbl">Rank history · {t.rankHistory.name}</div>
@@ -265,6 +236,41 @@ export function TrendsPage() {
           No {def.label.toLowerCase()} data {rangeName}. Connect a source under Data sources.
         </p>
       )}
+        </div>
+
+        {overview.data && overview.data.items.length > 0 && (
+          <div className="trends-side">
+            <div className="lbl">All stats · {rangeName}</div>
+            <div className="list" aria-label="All stats">
+              {overview.data.items.map((i) => (
+                <button
+                  key={i.key}
+                  className={`item${i.key === metric ? ' me' : ''}`}
+                  aria-pressed={i.key === metric}
+                  onClick={() => {
+                    setMetric(i.key);
+                    if (window.innerWidth < 768) window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                >
+                  <div className="grow" style={{ textAlign: 'left' }}>
+                    <div className="t ellipsis">{i.label}</div>
+                    <small>{GROUP_LABEL.get(i.group)}</small>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <div className="v num">{overviewValue(i, units)}</div>
+                    {i.changePct != null && (
+                      <small className="muted num">
+                        {i.changePct >= 0 ? '+' : ''}
+                        {fmtNum(i.changePct)}%
+                      </small>
+                    )}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
     </Screen>
   );
 }

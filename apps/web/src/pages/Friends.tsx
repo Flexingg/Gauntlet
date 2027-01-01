@@ -91,7 +91,7 @@ export function FriendsPage() {
   }
 
   return (
-    <Screen>
+    <Screen wide>
       <Header
         title="Friends"
         action={
@@ -106,134 +106,143 @@ export function FriendsPage() {
           </button>
         }
       />
-      {adding && (
-        <form onSubmit={add} className="stack" style={{ marginBottom: 14 }}>
-          <label className="input">
-            <input
-              placeholder="Friend code"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              required
-              autoFocus
-              autoCapitalize="characters"
-              autoComplete="off"
-              aria-label="Friend code"
-            />
-            <button className="btn sm" style={{ width: 'auto' }}>
-              Add
-            </button>
-          </label>
-          <small className="muted">
-            Ask a friend for the code on their Friends screen, or send them your invite link below.
-          </small>
-          {invite && (
-            <small className="muted">
-              Your friend code: <b style={{ letterSpacing: '0.08em' }}>{invite.code}</b>
-            </small>
-          )}
-        </form>
-      )}
-      <Seg
-        label="Show"
-        value={tab}
-        onChange={setTab}
-        options={[
-          { value: 'crew', label: `Crew · ${q.data?.friends.length ?? 0}` },
-          { value: 'requests', label: `Requests · ${incoming.length}` },
-        ]}
-      />
-      <div style={{ height: 14 }} />
-      <ErrorBox error={q.error ?? error} />
-      {q.isPending && <SkeletonList rows={5} />}
-
-      {q.data &&
-        tab === 'crew' &&
-        (q.data.friends.length ? (
-          <div className="list">
-            {q.data.friends.map((f) => (
-              <Link key={f.id} to={`/u/${f.id}`} className="item">
-                <Avatar user={f} size={42} />
-                <div className="grow">
-                  <div className="t">
-                    {f.displayName}
-                    <LevelChip level={f.level} />
-                  </div>
-                  <small className="ellipsis">
-                    {f.status ?? `Synced ${timeAgo(f.lastSyncedAt)}`}
-                  </small>
-                </div>
-                {f.sharedRank && <span className="pill">{ordinal(f.sharedRank)}</span>}
-                <i
-                  className={`dot${f.online ? '' : ' off'}`}
-                  aria-label={f.online ? 'Recently active' : 'Inactive'}
+      <div className="friends-grid">
+        <div className="friends-main">
+          {adding && (
+            <form onSubmit={add} className="stack" style={{ marginBottom: 14 }}>
+              <label className="input">
+                <input
+                  placeholder="Friend code"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  required
+                  autoFocus
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                  aria-label="Friend code"
                 />
-                <Icon name="chevron" size={16} />
-              </Link>
+                <button className="btn sm" style={{ width: 'auto' }}>
+                  Add
+                </button>
+              </label>
+              <small className="muted">
+                Ask a friend for the code on their Friends screen, or send them your invite link
+                below.
+              </small>
+              {invite && (
+                <small className="muted">
+                  Your friend code: <b style={{ letterSpacing: '0.08em' }}>{invite.code}</b>
+                </small>
+              )}
+            </form>
+          )}
+          <div className="seg-compact">
+            <Seg
+              label="Show"
+              value={tab}
+              onChange={setTab}
+              options={[
+                { value: 'crew', label: `Crew · ${q.data?.friends.length ?? 0}` },
+                { value: 'requests', label: `Requests · ${incoming.length}` },
+              ]}
+            />
+          </div>
+          <div style={{ height: 14 }} />
+          <ErrorBox error={q.error ?? error} />
+          {q.isPending && <SkeletonList rows={5} />}
+
+          {q.data &&
+            tab === 'crew' &&
+            (q.data.friends.length ? (
+              <div className="list">
+                {q.data.friends.map((f) => (
+                  <Link key={f.id} to={`/u/${f.id}`} className="item">
+                    <Avatar user={f} size={42} />
+                    <div className="grow">
+                      <div className="t">
+                        {f.displayName}
+                        <LevelChip level={f.level} />
+                      </div>
+                      <small className="ellipsis">
+                        {f.status ?? `Synced ${timeAgo(f.lastSyncedAt)}`}
+                      </small>
+                    </div>
+                    {f.sharedRank && <span className="pill">{ordinal(f.sharedRank)}</span>}
+                    <i
+                      className={`dot${f.online ? '' : ' off'}`}
+                      aria-label={f.online ? 'Recently active' : 'Inactive'}
+                    />
+                    <Icon name="chevron" size={16} />
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="list">
+                <Empty title="No crew yet">
+                  Share your invite link. Anyone who joins with it becomes your friend.
+                </Empty>
+              </div>
             ))}
-          </div>
-        ) : (
-          <div className="list">
-            <Empty title="No crew yet">
-              Share your invite link. Anyone who joins with it becomes your friend.
-            </Empty>
-          </div>
-        ))}
 
-      {q.data && tab === 'requests' && (
-        <div className="list">
-          {incoming.length === 0 && outgoing.length === 0 && <Empty title="No requests" />}
-          {incoming.map((r) => (
-            <div key={r.id} className="item">
-              <Link to={`/u/${r.user.id}`} className="row grow" style={{ gap: 12, minWidth: 0 }}>
-                <Avatar user={r.user} size={42} />
-                <div className="grow">
-                  <div className="t">{r.user.displayName}</div>
-                  <small>Wants to be friends</small>
+          {q.data && tab === 'requests' && (
+            <div className="list">
+              {incoming.length === 0 && outgoing.length === 0 && <Empty title="No requests" />}
+              {incoming.map((r) => (
+                <div key={r.id} className="item">
+                  <Link to={`/u/${r.user.id}`} className="row grow" style={{ gap: 12, minWidth: 0 }}>
+                    <Avatar user={r.user} size={42} />
+                    <div className="grow">
+                      <div className="t">{r.user.displayName}</div>
+                      <small>Wants to be friends</small>
+                    </div>
+                  </Link>
+                  <button className="btn sm" onClick={() => respond(r.user.id, true)}>
+                    Accept
+                  </button>
+                  <button
+                    className="btn sm secondary"
+                    onClick={() => respond(r.user.id, false)}
+                    aria-label="Decline"
+                  >
+                    <Icon name="close" size={14} />
+                  </button>
                 </div>
-              </Link>
-              <button className="btn sm" onClick={() => respond(r.user.id, true)}>
-                Accept
-              </button>
-              <button
-                className="btn sm secondary"
-                onClick={() => respond(r.user.id, false)}
-                aria-label="Decline"
-              >
-                <Icon name="close" size={14} />
-              </button>
-            </div>
-          ))}
-          {outgoing.map((r) => (
-            <div key={r.id} className="item">
-              <Link to={`/u/${r.user.id}`} className="row grow" style={{ gap: 12, minWidth: 0 }}>
-                <Avatar user={r.user} size={42} />
-                <div className="grow">
-                  <div className="t">{r.user.displayName}</div>
-                  <small>Request sent</small>
+              ))}
+              {outgoing.map((r) => (
+                <div key={r.id} className="item">
+                  <Link to={`/u/${r.user.id}`} className="row grow" style={{ gap: 12, minWidth: 0 }}>
+                    <Avatar user={r.user} size={42} />
+                    <div className="grow">
+                      <div className="t">{r.user.displayName}</div>
+                      <small>Request sent</small>
+                    </div>
+                  </Link>
+                  <button className="btn sm secondary" onClick={() => respond(r.user.id, false)}>
+                    Cancel
+                  </button>
                 </div>
-              </Link>
-              <button className="btn sm secondary" onClick={() => respond(r.user.id, false)}>
-                Cancel
-              </button>
+              ))}
             </div>
-          ))}
+          )}
         </div>
-      )}
 
-      <button className="hero" style={{ marginTop: 14 }} onClick={share}>
-        <div className="badge">
-          <Icon name="share" />
+        <div className="friends-side">
+          <button className="hero" style={{ marginTop: 14 }} onClick={share}>
+            <div className="badge">
+              <Icon name="share" />
+            </div>
+            <div className="grow">
+              <small>Invite link</small>
+              <b className="ellipsis">
+                {invite ? invite.url.replace(/^https?:\/\//, '') : 'Share your invite'}
+              </b>
+            </div>
+          </button>
+          <button className="btn secondary" style={{ marginTop: 8 }} onClick={showQr}>
+            Show QR code
+          </button>
         </div>
-        <div className="grow">
-          <small>Invite link</small>
-          <b className="ellipsis">
-            {invite ? invite.url.replace(/^https?:\/\//, '') : 'Share your invite'}
-          </b>
-        </div>
-      </button>
-      <button className="btn secondary" style={{ marginTop: 8 }} onClick={showQr}>
-        Show QR code
-      </button>
+      </div>
       {qr && invite && (
         <QrSheet
           title={`Add ${user?.displayName ?? 'me'} as a friend`}

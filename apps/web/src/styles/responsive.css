@@ -1,0 +1,411 @@
+/* Responsive tablet & desktop layout (iPad, Android tablets, desktop browsers).
+ * Phone viewports (< 768px) stay untouched so the mobile experience remains crisp and compact. */
+
+.tabbar .rail-brand,
+.tabbar .rail-foot {
+  display: none;
+}
+.tabbar-links {
+  display: contents;
+}
+.screen-inner {
+  display: contents;
+}
+
+/* Tablet & wide: left navigation rail + fluid multi-column canvas. */
+@media (min-width: 768px) {
+  :root {
+    --rail-w: 88px;
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+  }
+
+  .app {
+    max-width: none;
+    margin: 0;
+  }
+
+  .screen {
+    margin-left: calc(var(--rail-w) + var(--safe-left));
+    padding: calc(var(--safe-top) + 24px) calc(28px + var(--safe-right)) calc(var(--safe-bottom) + 36px) 28px;
+    min-height: 100dvh;
+  }
+
+  .screen.no-tabs {
+    margin-left: 0;
+    padding: calc(var(--safe-top) + 24px) calc(28px + var(--safe-right)) calc(var(--safe-bottom) + 36px) calc(28px + var(--safe-left));
+  }
+
+  .screen-inner {
+    display: block;
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .screen.wide .screen-inner {
+    max-width: 1120px;
+  }
+
+  .hd {
+    margin: 0 0 20px;
+  }
+
+  .hd h1 {
+    font-size: 34px;
+  }
+
+  /* ---------- Left navigation rail (768px–1079px) ---------- */
+  .tabbar {
+    left: 0;
+    top: 0;
+    bottom: 0;
+    transform: none;
+    width: calc(var(--rail-w) + var(--safe-left));
+    max-width: none;
+    height: auto;
+    padding: calc(var(--safe-top) + 18px) 10px calc(var(--safe-bottom) + 18px) calc(10px + var(--safe-left));
+    border-top: 0;
+    border-right: 1px solid var(--line);
+    background: var(--card);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .tabbar .rail-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 4px 6px 8px;
+    border-radius: 12px;
+  }
+
+  .rail-brand img {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    flex: none;
+  }
+
+  .rail-brand-name {
+    display: none;
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+
+  .tabbar-links {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .tabbar a {
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 10px 6px;
+    border-radius: 14px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    transition:
+      background 0.14s,
+      color 0.14s;
+  }
+
+  .tabbar a:hover {
+    background: var(--card-2);
+    color: var(--text);
+  }
+
+  .tabbar a.active {
+    background: var(--volt-wash);
+    color: var(--volt);
+  }
+
+  .tabbar .rail-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .rail-icon-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .rail-badge {
+    position: absolute;
+    top: -5px;
+    right: -8px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 99px;
+    background: var(--volt);
+    color: var(--volt-ink);
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 16px;
+    text-align: center;
+  }
+
+  .rail-user-meta {
+    display: none;
+    min-width: 0;
+    flex: 1;
+    text-align: left;
+  }
+
+  .rail-user-meta b {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .rail-user-meta small {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  /* Center toasts and sticky docks over the main content pane rather than the whole viewport. */
+  .toast {
+    left: calc(var(--rail-w) + var(--safe-left) + (100% - var(--rail-w) - var(--safe-left)) / 2);
+    bottom: calc(var(--safe-bottom) + 24px);
+  }
+
+  .dock {
+    bottom: calc(var(--safe-bottom) + 16px);
+  }
+
+  /* Compact segmented controls so tabs don't stretch edge-to-edge. */
+  .seg-compact {
+    max-width: 360px;
+  }
+
+  /* Interactive polish for pointer / touch-tablet devices. */
+  .item {
+    transition: background 0.12s;
+  }
+  a.item:hover,
+  button.item:hover {
+    background: var(--card-2);
+  }
+  a.item.me:hover,
+  button.item.me:hover {
+    background: color-mix(in srgb, var(--volt-wash) 85%, var(--card-2));
+  }
+
+  /* ---------- Multi-column adaptive grids ---------- */
+  .today-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+  }
+  .today-metrics > .lbl:first-child {
+    margin-top: 0;
+  }
+  .today-hd-tablet-hide {
+    display: none;
+  }
+
+  .trends-grid:has(.trends-side) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.9fr);
+    gap: 22px;
+    align-items: start;
+  }
+  .trends-main .chart-plot {
+    height: 196px;
+  }
+  .trends-side {
+    position: sticky;
+    top: calc(var(--safe-top) + 20px);
+  }
+  .trends-side > .lbl:first-child {
+    margin-top: 0;
+  }
+  .trends-side .list {
+    max-height: calc(100dvh - 140px);
+    overflow-y: auto;
+  }
+
+  /* Challenges as a 2-column card grid on tablet. */
+  .challenge-list.list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+  }
+  .challenge-list.list > * + * {
+    border-top: 1px solid var(--line);
+  }
+  .challenge-list.list .item {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    min-height: 74px;
+    transition:
+      border-color 0.14s,
+      background 0.14s;
+  }
+  .challenge-list.list .item:hover {
+    border-color: var(--line-2);
+    background: var(--card-2);
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+  }
+  .detail-col > .lbl:first-child {
+    margin-top: 0;
+  }
+
+  .friends-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.85fr);
+    gap: 22px;
+    align-items: start;
+  }
+  .friends-side {
+    position: sticky;
+    top: calc(var(--safe-top) + 20px);
+  }
+  .friends-side .hero {
+    margin-top: 0 !important;
+  }
+
+  .day-grid {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.88fr) minmax(0, 1.35fr);
+    gap: 22px;
+    align-items: start;
+  }
+  .day-aside {
+    position: sticky;
+    top: calc(var(--safe-top) + 20px);
+  }
+  .day-sections > section:first-child > .lbl:first-child {
+    margin-top: 0;
+  }
+
+  .me-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    align-items: start;
+  }
+  .me-col > .lbl:first-child {
+    margin-top: 0;
+  }
+
+  .profile-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  /* Badges grid & filter chips on wider viewports. */
+  .bd-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .bd-chips {
+    margin: 14px 0 0;
+    padding: 0 0 4px;
+    flex-wrap: wrap;
+  }
+
+  /* Metric picker grid in NewChallenge gets more breathing room. */
+  .metric-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  /* Login screen becomes a centered card instead of full-width stretched buttons. */
+  .login-screen {
+    align-items: center;
+    justify-content: center;
+  }
+  .login-card {
+    flex: 0 0 auto !important;
+    width: 100%;
+    max-width: 440px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 36px 32px 28px;
+  }
+  .login-card .login-hero {
+    margin-top: 0 !important;
+  }
+}
+
+/* ---------- Expanded sidebar on landscape tablets & desktop (>= 1080px) ---------- */
+@media (min-width: 1080px) {
+  :root {
+    --rail-w: 236px;
+  }
+
+  .screen {
+    padding: calc(var(--safe-top) + 28px) calc(36px + var(--safe-right)) calc(var(--safe-bottom) + 40px) 36px;
+  }
+
+  .tabbar {
+    padding: calc(var(--safe-top) + 22px) 14px calc(var(--safe-bottom) + 20px) calc(14px + var(--safe-left));
+  }
+
+  .rail-brand {
+    justify-content: flex-start;
+    padding: 4px 10px 10px;
+  }
+
+  .rail-brand-name {
+    display: block;
+  }
+
+  .tabbar a {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 11px 14px;
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+
+  .rail-user-meta {
+    display: block;
+  }
+
+  .rail-user {
+    padding: 10px 12px !important;
+  }
+
+  .bd-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
