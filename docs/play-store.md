@@ -22,8 +22,10 @@ GitHub release.
 2. Add SHA-1 and SHA-256 fingerprints for:
    - Debug keystore (for local testing)
    - Upload keystore (`GAUNTLET_KEYSTORE_PATH`)
-   - **Play App Signing** certificate (Play Console → Setup → App signing) after the first upload — required for Google Sign-In on Play installs.
-   - In Play Console, open **Protected with Play → Play Store protection → Show details → Manage Play app signing**. Copy the in-use app signing certificate fingerprints (Classical key), separate from the upload key. Repeat after a key change.
+   - **All three Play signing certificates** for [quantum-ready signing](https://support.google.com/googleplay/android-developer/answer/9842756). In Play Console open **Protected with Play → Play Store protection → Show details → Manage Play app signing**.
+     - For Android 17 and later, register both the classical and post-quantum keys.
+     - For earlier Android versions, open **Previous app signing keys** and use the row menu to copy both fingerprints for the original classical key. On a phone, scroll the table horizontally to reach the menu.
+     - After a signing change, verify each distribution SHA-1 has an Android OAuth client for `com.cor925.gauntlet` in Google Cloud. Keep keys still used by supported devices.
    - If a Play install reports `[16] Account reauth failed`, compare those fingerprints with Firebase before rebuilding. Test **Continue with Google** on a Play-installed copy. A GitHub APK only tests the upload key.
 3. Deploy updated rules and site from `Flexingg/cor925`:
    ```bash
