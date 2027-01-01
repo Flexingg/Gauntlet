@@ -129,7 +129,7 @@ jobs:
   # The iPhone app builds for the simulator, unsigned, so it compiles on every change without an
   # Apple account. Signed TestFlight builds are .github/workflows/ios.yml.
   ios:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
