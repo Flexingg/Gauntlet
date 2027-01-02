@@ -4,6 +4,7 @@
  * health store and the Cor925 Firestore. Handler modules register their routes with `route()`.
  */
 import { ApiError } from '../apiError';
+import { ctx } from './ctx';
 
 export interface RouteArgs {
   params: Record<string, string>;
@@ -35,6 +36,10 @@ export function route(spec: string, handler: Handler): void {
 }
 
 export async function dispatch(method: string, path: string, body: unknown): Promise<unknown> {
+  if (ctx.account?.demo) {
+    const { demoDispatch } = await import('./demo');
+    return demoDispatch(method, path, body);
+  }
   const url = new URL(path, 'http://gauntlet.local');
   for (const r of routes) {
     if (r.method !== method) continue;

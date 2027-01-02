@@ -26,8 +26,8 @@ import { ctx, type Account } from './local/ctx';
 import { pullPrefs } from './local/prefs';
 
 type Status = 'loading' | 'signedOut' | 'signedIn';
-/** cloud: signed in to a Cor925 account. local: using the app without an account. */
-export type Mode = 'cloud' | 'local';
+/** cloud: signed in to a Cor925 account. local: no account. demo: interactive demo account. */
+export type Mode = 'cloud' | 'local' | 'demo';
 
 const ACCOUNT_KEY = 'gauntlet.account.v1';
 
@@ -39,6 +39,10 @@ interface AuthValue {
   notice: string | null;
   signInWithGoogle: () => Promise<void>;
   signInWithApple: () => Promise<void>;
+  /** Sign into the built-in interactive demo account. */
+  signInDemo: () => Promise<void>;
+  /** Email/password sign-in (supports the reviewer demo account). */
+  signInWithEmail: (email: string, password: string) => Promise<void>;
   /** Use the app on this device without an account. */
   continueWithoutAccount: (displayName?: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -105,7 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signedIn = useCallback(async (a: Account) => {
     await adopt(a);
     setUser(await get<MeUser>('/api/me'));
-    setMode(a.cloud ? 'cloud' : 'local');
+    setMode(a.demo ? 'demo' : a.cloud ? 'cloud' : 'local');
     setStatus('signedIn');
     setNotice(null);
   }, []);
@@ -179,6 +183,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       notice,
       signInWithGoogle: () => cloudSignIn('google'),
       signInWithApple: () => cloudSignIn('apple'),
+      signInDemo: async () => {
+        const { DEMO_ACCOUNT, resetDemoState } = await import('./local/demo');
+        resetDemoState();
+        const a: Account = { ...DEMO_ACCOUNT };
+        await saveAccount(a);
+        qc.clear();
+        await signedIn(a);
+      },
+      signInWithEmail: async (email: string, password: string) => {
+        const { DEMO_ACCOUNT, DEMO_EMAIL, DEMO_PASSWORD, resetDemoState } = await import(
+          './local/demo'
+        );
+        if (email.trim().toLowerCase() === DEMO_EMAIL && password === DEMO_PASSWORD) {
+          resetDemoState();
+          const a: Account = { ...DEMO_ACCOUNT };
+          await saveAccount(a);
+          qc.clear();
+          await signedIn(a);
+          return;
+        }
+        throw new Error('Invalid email or password.');
+      },
       continueWithoutAccount: async (displayName = 'You') => {
         const a: Account = { uid: 'local', email: '', displayName, photoURL: '', cloud: false };
         await saveAccount(a);
@@ -187,6 +213,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       logout: async () => {
         await stopNativePushOnSignOut();
+        if (ctx.account?.demo) {
+          const { resetDemoState } = await import('./local/demo');
+          resetDemoState();
+        }
         if (ctx.account?.cloud) {
           const { signOutCor925 } = await import('./cor925/firebase');
           await signOutCor925().catch(() => undefined);

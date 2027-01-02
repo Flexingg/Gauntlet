@@ -13,12 +13,14 @@
 name: iOS
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version shown in TestFlight / the App Store, e.g. 0.23.0'
+        description: 'Version shown in TestFlight / the App Store, e.g. 0.24.2'
         required: true
-        default: '0.23.0'
+        default: '0.24.2'
 
 concurrency:
   group: ios-release
@@ -66,9 +68,10 @@ jobs:
           TEAM: ${{ vars.APPLE_TEAM_ID }}
           KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          VERSION: ${{ inputs.version }}
+          RAW_VERSION: ${{ inputs.version || github.event.release.tag_name }}
         run: |
           set -o pipefail
+          VERSION="${RAW_VERSION#v}"
           xcodebuild -project App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Gauntlet.xcarchive" \
             -derivedDataPath "$RUNNER_TEMP/dd" \

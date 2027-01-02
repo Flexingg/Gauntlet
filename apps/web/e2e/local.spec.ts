@@ -82,3 +82,36 @@ test('an invite link asks a new visitor to sign in to join', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Try it without an account' })).toHaveCount(0);
   await snap(page, 'welcome-invited');
 });
+
+test('try the demo opens populated Today and lets you block and unblock a creator', async ({
+  page,
+}) => {
+  await page.goto('/login');
+  await page.getByRole('button', { name: 'Try the demo' }).click();
+  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
+  await expect(page.getByText('Weekend 100K')).toBeVisible();
+
+  await page.getByText('Weekend 100K').click();
+  await expect(page.getByRole('heading', { name: 'Weekend 100K' })).toBeVisible();
+  page.once('dialog', (d) => d.accept());
+  await page.getByRole('button', { name: 'Block creator' }).click();
+  await expect(page).toHaveURL(/\/challenges$/);
+  await expect(page.getByText('Weekend 100K')).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Today' }).click();
+  await page.getByRole('link', { name: 'Profile' }).first().click();
+  await page.getByRole('link', { name: /Blocked people/ }).click();
+  await expect(page.getByText('Maya Rivera')).toBeVisible();
+  await page.getByRole('button', { name: 'Unblock' }).click();
+  await expect(page.getByText('Maya Rivera')).toHaveCount(0);
+});
+
+test('sign in with email works with the reviewer demo credentials', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByRole('button', { name: 'Sign in with email' }).click();
+  await page.getByLabel('Email').fill('demo@gauntlet.cor925.com');
+  await page.getByLabel('Password').fill('gauntlet-demo');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
+  await expect(page.getByText('Demo account.')).toBeVisible();
+});
