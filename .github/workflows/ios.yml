@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   testflight:
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
       - name: Check configuration
         env:
