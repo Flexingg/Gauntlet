@@ -43,45 +43,53 @@ export function HealthAccess() {
         <div className="grow">
           <div className="t">What Gauntlet can read</div>
           <small>
-            {sum ? `${sum.allowed} of ${sum.total} kinds of data allowed` : 'Checking...'}
+            {isIos
+              ? 'Managed in the Apple Health app'
+              : sum
+                ? `${sum.allowed} of ${sum.total} kinds of data allowed`
+                : 'Checking...'}
           </small>
         </div>
         <Icon name="chevron" size={18} />
       </button>
       {open && (
         <div className="item hc-access" id="hc-access">
-          {allowed === null ? (
+          {isIos ? (
+            <p className="muted">
+              Apple Health only shows the permission prompt once and doesn&apos;t tell apps which
+              categories are turned on. To review or change what Gauntlet can read, open the{' '}
+              <b>Health</b> app, tap your picture, then <b>Apps → Gauntlet</b>.
+            </p>
+          ) : allowed === null ? (
             <small className="muted">{HEALTH_APP} didn't say. Open it to check.</small>
           ) : (
-            accessRows(allowed).map((g) => (
-              <section key={g.title}>
-                <h4>{g.title}</h4>
-                <ul>
-                  {g.rows.map((r) => (
-                    <li key={r.type} className={r.allowed ? 'on' : 'off'}>
-                      <span aria-hidden>{r.allowed ? '✓' : '–'}</span> {r.label}
-                      <span className="sr-only">{r.allowed ? ' allowed' : ' not allowed'}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))
+            <>
+              {accessRows(allowed).map((g) => (
+                <section key={g.title}>
+                  <h4>{g.title}</h4>
+                  <ul>
+                    {g.rows.map((r) => (
+                      <li key={r.type} className={r.allowed ? 'on' : 'off'}>
+                        <span aria-hidden>{r.allowed ? '✓' : '–'}</span> {r.label}
+                        <span className="sr-only">{r.allowed ? ' allowed' : ' not allowed'}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+              <p className="muted">
+                Anything not allowed is skipped. Gauntlet only reads, and keeps it on this phone.
+              </p>
+              <div className="hc-actions">
+                <button className="btn sm" onClick={askAgain} disabled={busy}>
+                  Ask again
+                </button>
+                <button className="btn sm secondary" onClick={() => openHealthSettings()}>
+                  Open Health Connect
+                </button>
+              </div>
+            </>
           )}
-          <p className="muted">
-            Anything not allowed is skipped. Gauntlet only reads, and keeps it on this phone.
-            {isIos &&
-              ' To change what Gauntlet can read, open the Health app, tap your picture, then Apps → Gauntlet.'}
-          </p>
-          <div className="hc-actions">
-            <button className="btn sm" onClick={askAgain} disabled={busy}>
-              Ask again
-            </button>
-            {!isIos && (
-              <button className="btn sm secondary" onClick={() => openHealthSettings()}>
-                Open Health Connect
-              </button>
-            )}
-          </div>
         </div>
       )}
     </>
