@@ -74,11 +74,13 @@ export function SourcesPage() {
           <div className="grow">
             <div className="t">{name}</div>
             <small>
-              {isNative
-                ? hc?.available === false
-                  ? (hc.reason ?? 'Not available on this device')
-                  : 'Activity, body, heart, sleep and more'
-                : 'Open Gauntlet on your phone to connect it'}
+              {user?.demo
+                ? 'Demo mode · using sample health data'
+                : isNative
+                  ? hc?.available === false
+                    ? (hc.reason ?? 'Not available on this device')
+                    : 'Activity, body, heart, sleep and more'
+                  : 'Open Gauntlet on your phone to connect it'}
             </small>
           </div>
           {busy ? (
@@ -86,13 +88,13 @@ export function SourcesPage() {
           ) : (
             <Toggle
               checked={!!user?.settings.healthConnectSync}
-              disabled={!isNative || hc?.available === false}
+              disabled={!!user?.demo || !isNative || hc?.available === false}
               onChange={toggleHealth}
               label={`Read ${name}`}
             />
           )}
         </div>
-        {isNative && user?.settings.healthConnectSync && <HealthAccess />}
+        {isNative && !user?.demo && user?.settings.healthConnectSync && <HealthAccess />}
       </div>
 
       {isNative && <SyncNowCard lastSyncedAt={today.data?.lastSyncedAt} />}

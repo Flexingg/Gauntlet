@@ -277,6 +277,13 @@ export function BadgesPage() {
               <Empty title="Nothing earned yet">{first} hasn't earned a badge yet.</Empty>
             </div>
           )}
+          {data.badges.length === 0 && own && (
+            <div className="list" style={{ marginTop: 12 }}>
+              <Empty title="No badges yet">
+                Badges will appear here as you track activity, build streaks, and finish challenges.
+              </Empty>
+            </div>
+          )}
         </div>
       )}
       {open && data && (

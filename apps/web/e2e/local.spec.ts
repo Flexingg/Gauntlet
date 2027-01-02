@@ -114,4 +114,15 @@ test('sign in with email works with the reviewer demo credentials', async ({ pag
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
   await expect(page.getByText('Demo account.')).toBeVisible();
+
+  // Clicking the Level pill opens Badges cleanly (no crash or "not available").
+  await page.getByRole('link', { name: /Level \d+|Lv \d+/i }).click();
+  await expect(page.getByRole('heading', { name: 'Badges' })).toBeVisible();
+  await expect(page.getByTestId('level-card')).toBeVisible();
+
+  // Clicking another user opens their Profile cleanly.
+  await page.getByRole('link', { name: 'Friends' }).click();
+  await page.getByRole('link', { name: /Dre Thomas/ }).click();
+  await expect(page.getByRole('heading', { name: 'Profile' })).toBeVisible();
+  await expect(page.getByText('Dre Thomas')).toBeVisible();
 });

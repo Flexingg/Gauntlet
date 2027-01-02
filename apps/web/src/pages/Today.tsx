@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { ChallengeHero } from '../components/Feed';
+import { HealthOnboarding } from '../components/HealthOnboarding';
 import { Icon } from '../components/Icon';
 import { RingCard } from '../components/RingCard';
 import { LevelPill } from '../components/TodayBadges';
@@ -28,6 +29,7 @@ export function TodayPage() {
   const m = today.data?.metrics ?? [];
   return (
     <Screen wide>
+      <HealthOnboarding />
       <div className="hd">
         <h1>Today</h1>
         <div className="hd-actions">

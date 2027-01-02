@@ -154,5 +154,10 @@ route('GET /api/users/:id/compare', async ({ params, query }): Promise<CompareRe
     theirName: name,
   };
 });
-route('GET /api/badges/race', notYet);
+route('GET /api/badges/race', ({ query }) => ({
+  range: query.get('range') || '30d',
+  dates: [],
+  series: [],
+  truncated: false,
+}));
 route('POST /api/me/keep-account', () => ({ ok: true }));
