@@ -16,6 +16,8 @@ export interface Account {
   photoURL: string;
   /** True when signed into a Cor925 account; false when using the app without one. */
   cloud: boolean;
+  /** True when signed into the built-in interactive demo account. */
+  demo?: boolean;
 }
 
 export const ctx: { account: Account | null; db: Firestore | null } = {

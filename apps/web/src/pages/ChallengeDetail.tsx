@@ -35,6 +35,7 @@ import { ReportSheet } from '../components/ReportSheet';
 import { SeriesRecord, StakeChip, StakeResult } from '../components/Stake';
 import type { ChallengeDetail, Invite } from '@gauntlet/shared';
 import { invalidateSyncedData } from '../lib/syncedData';
+import { blockedKey } from '../lib/safety';
 
 export function ChallengeDetailPage() {
   const { id = '' } = useParams();
@@ -384,13 +385,35 @@ export function ChallengeDetailPage() {
                 </button>
               )}
               {!solo && user && c.createdBy !== user.id && (
-                <button
-                  className="btn ghost"
-                  style={{ marginTop: 8 }}
-                  onClick={() => setReporting(true)}
-                >
-                  Report this challenge
-                </button>
+                <div className="row" style={{ gap: 8, marginTop: 8 }}>
+                  <button
+                    className="btn ghost grow"
+                    disabled={busy}
+                    onClick={async () => {
+                      const creatorName =
+                        [...c.standings.map((s) => s.user), ...c.invited].find(
+                          (u) => u.id === c.createdBy,
+                        )?.displayName ?? 'this creator';
+                      if (
+                        !confirm(
+                          `Block ${creatorName}? Their challenges and scores will be hidden, and they won't be able to friend you or join your challenges.`,
+                        )
+                      )
+                        return;
+                      await act(async () => {
+                        await post('/api/blocks', { userId: c.createdBy, name: creatorName });
+                        await qc.invalidateQueries({ queryKey: blockedKey });
+                        toast(`Blocked ${creatorName}`);
+                        navigate('/challenges');
+                      });
+                    }}
+                  >
+                    Block creator
+                  </button>
+                  <button className="btn ghost grow" onClick={() => setReporting(true)}>
+                    Report this challenge
+                  </button>
+                </div>
               )}
               {user?.isAdmin && c.visibility === 'public' && c.status !== 'completed' && (
                 <button

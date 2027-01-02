@@ -18,6 +18,12 @@ import { REPORT_REASONS, type BlockedPerson, type ReportReason } from '../safety
 import { cloud } from './ctx';
 import { route } from './router';
 
+export async function blockedUids(): Promise<Set<string>> {
+  const { db, uid } = cloud();
+  const snap = await getDocs(collection(db, 'users', uid, 'blocks')).catch(() => null);
+  return new Set(snap?.docs.map((d) => d.id) ?? []);
+}
+
 route('GET /api/blocks', async (): Promise<BlockedPerson[]> => {
   const { db, uid } = cloud();
   const snap = await getDocs(collection(db, 'users', uid, 'blocks'));

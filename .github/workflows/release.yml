@@ -17,12 +17,18 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag, e.g. v0.2.0. A new tag creates the release from the selected branch after a successful build; an existing one is rebuilt. Leave empty for a dry run (no release is touched).'
+        description: 'Release tag, e.g. v0.24.2. A new tag creates the release from the selected branch after a successful build; an existing one is rebuilt. Leave empty for a dry run (no release is touched).'
         required: false
         default: ''
+      play_track:
+        description: 'Google Play track to upload the signed .aab to (alpha = Closed testing)'
+        type: choice
+        options: [alpha, internal, production, none]
+        default: alpha
 
 permissions:
   contents: write
+  id-token: write
 
 concurrency:
   group: release
@@ -178,6 +184,25 @@ jobs:
         if: steps.create.outcome == 'failure' || steps.attach.outcome == 'failure'
         run: |
           echo "::warning::The build is fine, but GitHub refused to create or update release $TAG (HTTP 403 means the Actions token cannot write contents: Settings > Actions > General > Workflow permissions > Read and write). The APK and AAB are in this run's artifacts."
+
+      - name: Sign in to Google Cloud for Play upload
+        id: gcp-play
+        if: needs.meta.outputs.publish == 'true' && (inputs.play_track || 'alpha') != 'none' && vars.GCP_WORKLOAD_IDENTITY_PROVIDER != ''
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+
+      - name: Upload AAB to Google Play
+        if: needs.meta.outputs.publish == 'true' && (inputs.play_track || 'alpha') != 'none' && vars.GCP_WORKLOAD_IDENTITY_PROVIDER != ''
+        env:
+          PLAY_ACCESS_TOKEN: ${{ steps.gcp-play.outputs.access_token }}
+          TRACK: ${{ inputs.play_track || 'alpha' }}
+        run: |
+          node scripts/upload-play.mjs com.cor925.gauntlet "dist/gauntlet-${TAG}.aab" "$TRACK" "$TAG"
+          echo "### Uploaded gauntlet-${TAG}.aab to Google Play track \`$TRACK\`" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         with:

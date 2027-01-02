@@ -1,18 +1,25 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { ErrorBox } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { COR925_URLS } from '../lib/cor925/config';
 import { platform } from '../lib/platform';
 
-type Busy = 'google' | 'apple' | 'local' | null;
+type Busy = 'google' | 'apple' | 'local' | 'demo' | 'email' | null;
 
 /**
  * The welcome screen. An account is optional: Today, Trends and Health Connect / Apple Health work
  * on the phone without one. A Cor925 account adds friends and challenges.
  */
 export function LoginPage() {
-  const { signInWithGoogle, signInWithApple, continueWithoutAccount, notice } = useAuth();
+  const {
+    signInWithGoogle,
+    signInWithApple,
+    signInDemo,
+    signInWithEmail,
+    continueWithoutAccount,
+    notice,
+  } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const next = (location.state as { next?: string } | null)?.next ?? '/';
@@ -20,6 +27,14 @@ export function LoginPage() {
   const invited = next.startsWith('/j/');
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<unknown>(null);
+  const [emailOpen, setEmailOpen] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
+  async function submitEmail(e: FormEvent) {
+    e.preventDefault();
+    await run('email', () => signInWithEmail(email, password));
+  }
 
   async function run(which: Exclude<Busy, null>, fn: () => Promise<void>) {
     setBusy(which);
@@ -73,17 +88,64 @@ export function LoginPage() {
           <>
             <button
               type="button"
-              className="btn ghost"
+              className="btn secondary"
               style={{ marginTop: 10 }}
+              disabled={busy !== null}
+              onClick={() => run('demo', () => signInDemo())}
+            >
+              {busy === 'demo' ? 'Loading demo…' : 'Try the demo'}
+            </button>
+            <button
+              type="button"
+              className="btn ghost"
+              style={{ marginTop: 6 }}
               disabled={busy !== null}
               onClick={() => run('local', () => continueWithoutAccount())}
             >
               {busy === 'local' ? 'Starting…' : 'Try it without an account'}
             </button>
-            <p className="muted" style={{ fontSize: 12, lineHeight: 1.5, marginTop: 8 }}>
+            <p className="muted" style={{ fontSize: 12, lineHeight: 1.5, marginTop: 6 }}>
               Without an account you can see your own numbers and trends. Sign in any time to add
               friends and start challenges.
             </p>
+            <button
+              type="button"
+              className="btn ghost"
+              style={{ marginTop: 4, fontSize: 13 }}
+              aria-expanded={emailOpen}
+              onClick={() => setEmailOpen((o) => !o)}
+            >
+              Sign in with email
+            </button>
+            {emailOpen && (
+              <form onSubmit={submitEmail} className="stack" style={{ marginTop: 8 }}>
+                <label className="input">
+                  <input
+                    type="email"
+                    placeholder="Email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    autoComplete="username"
+                    aria-label="Email"
+                  />
+                </label>
+                <label className="input">
+                  <input
+                    type="password"
+                    placeholder="Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    autoComplete="current-password"
+                    aria-label="Password"
+                  />
+                </label>
+                <button type="submit" className="btn secondary" disabled={busy !== null}>
+                  {busy === 'email' ? 'Signing in…' : 'Sign in'}
+                </button>
+              </form>
+            )}
           </>
         )}
 

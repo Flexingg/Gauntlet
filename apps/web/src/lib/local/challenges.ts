@@ -77,6 +77,7 @@ import { randomCode } from '../cor925/config';
 import { cloud, hasCloud, localStore } from './ctx';
 import { getPref, setPref } from './prefs';
 import { route } from './router';
+import { blockedUids } from './safety';
 import { getUsers, publicUser, rememberUser } from './users';
 
 const MAX_DAYS = 366;
@@ -301,16 +302,23 @@ function stakeInfoFor(
   };
 }
 
-export async function buildDetail(ch: ChallengeDoc, scores?: ScoreDoc[]): Promise<ChallengeDetail> {
+export async function buildDetail(
+  ch: ChallengeDoc,
+  scores?: ScoreDoc[],
+  blocked?: Set<string>,
+): Promise<ChallengeDetail> {
   const { uid } = cloud();
-  scores ??= await getScores(ch);
+  const blockedSet = blocked ?? (await blockedUids());
+  scores = (scores ?? (await getScores(ch))).filter((s) => !blockedSet.has(s.uid));
+  const members = ch.members.filter((m) => !blockedSet.has(m));
+  const invitedIds = ch.invited.filter((id) => !blockedSet.has(id));
   const rules = scoringRules(ch);
   // Members who haven't published yet still show, with no score.
   const series = seriesOf(scores);
-  for (const m of ch.members)
+  for (const m of members)
     if (!series.some((s) => s.userId === m)) series.push({ userId: m, days: [] });
   const computed = computeStandings(rules, series);
-  const users = await getUsers([...ch.members, ...ch.invited]);
+  const users = await getUsers([...members, ...invitedIds]);
   const scoreOf = new Map(computed.map((s) => [s.userId, s.score]));
   const teams = teamsFor(ch, scores, scoreOf);
   const solo = await soloFor(ch, scores);
@@ -378,7 +386,7 @@ export async function buildDetail(ch: ChallengeDoc, scores?: ScoreDoc[]): Promis
     endDate: ch.endDate,
     timezone: ch.timezone,
     status,
-    participantCount: ch.members.length,
+    participantCount: members.length,
     myState,
     myRank: myTeam ? myTeam.rank : (mine?.rank ?? null),
     myScore,
@@ -405,7 +413,7 @@ export async function buildDetail(ch: ChallengeDoc, scores?: ScoreDoc[]): Promis
     lowerIsBetter: ch.lowerIsBetter,
     aggregate: ch.aggregate,
     standings,
-    invited: ch.invited.map((id) => users.get(id) ?? publicUser(id, null)),
+    invited: invitedIds.map((id) => users.get(id) ?? publicUser(id, null)),
     rematchOf: ch.rematchOf,
     teams,
     myTeamId: scoreByUid.get(uid)?.teamId ?? null,
@@ -482,13 +490,17 @@ const ORDER: Record<ChallengeStatus, number> = { active: 0, upcoming: 1, complet
 /** Every challenge I'm in or invited to, as the list shows them. */
 export async function listMine(): Promise<ChallengeDetail[]> {
   const { db, uid } = cloud();
-  const [joined, invited] = await Promise.all([
+  const [joined, invited, blocked] = await Promise.all([
     getDocs(query(collection(db, 'challenges'), where('members', 'array-contains', uid))),
     getDocs(query(collection(db, 'challenges'), where('invited', 'array-contains', uid))),
+    blockedUids(),
   ]);
   const docs = new Map<string, ChallengeDoc>();
-  for (const d of [...joined.docs, ...invited.docs]) docs.set(d.id, toChallenge(d.id, d.data()));
-  const list = await Promise.all([...docs.values()].map((ch) => buildDetail(ch)));
+  for (const d of [...joined.docs, ...invited.docs]) {
+    const c = toChallenge(d.id, d.data());
+    if (!blocked.has(c.ownerUid)) docs.set(d.id, c);
+  }
+  const list = await Promise.all([...docs.values()].map((ch) => buildDetail(ch, undefined, blocked)));
   return list.sort(
     (a, b) =>
       ORDER[a.status] - ORDER[b.status] ||
@@ -667,7 +679,8 @@ route('PATCH /api/challenges/:id', async ({ params, body }) => {
 route('GET /api/challenges/:id/progress', async ({ params }): Promise<ChallengeProgress> => {
   const { uid } = cloud();
   const ch = await getChallenge(params.id!);
-  const scores = await getScores(ch);
+  const [rawScores, blocked] = await Promise.all([getScores(ch), blockedUids()]);
+  const scores = rawScores.filter((s) => !blocked.has(s.uid));
   const rules = scoringRules(ch);
   const everyone = seriesOf(scores);
   const ranked = computeStandings(rules, everyone);

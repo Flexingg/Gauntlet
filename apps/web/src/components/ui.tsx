@@ -313,7 +313,7 @@ function DemoBanner() {
         style={{ color: 'var(--volt)', textDecoration: 'underline' }}
         onClick={async () => {
           await logout();
-          navigate('/signup');
+          navigate('/login');
         }}
       >
         Create your own account
