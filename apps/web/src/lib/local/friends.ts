@@ -96,14 +96,52 @@ route('GET /api/friends', async (): Promise<FriendsResponse> => {
   const { db, uid } = cloud();
   const list = await friendDocs();
   void grantInvites(list);
-  const [incoming, outgoing] = await Promise.all([
+  const { listMine } = await import('./challenges');
+  const [incoming, outgoing, sharedChallenges] = await Promise.all([
     getDocs(query(collection(db, 'friendRequests'), where('to', '==', uid))),
     getDocs(query(collection(db, 'friendRequests'), where('from', '==', uid))),
+    listMine().catch(() => []),
   ]);
+
+  // Derive each friend's latest sync time, active status, and rank from shared challenges.
+  const friendActivity = new Map<
+    string,
+    { lastSyncedAt: string | null; status: string | null; sharedRank: number | null }
+  >();
+  for (const ch of sharedChallenges) {
+    if (ch.solo) continue;
+    for (const row of ch.standings) {
+      if (row.isMe) continue;
+      const prev = friendActivity.get(row.user.id) ?? {
+        lastSyncedAt: null,
+        status: null,
+        sharedRank: null,
+      };
+      if (row.lastSyncedAt && (!prev.lastSyncedAt || row.lastSyncedAt > prev.lastSyncedAt)) {
+        prev.lastSyncedAt = row.lastSyncedAt;
+      }
+      if (ch.status === 'active' && prev.sharedRank == null && row.score != null) {
+        prev.sharedRank = row.rank;
+        prev.status = ch.name;
+      }
+      friendActivity.set(row.user.id, prev);
+    }
+  }
+
+  const now = Date.now();
   const friends: Friend[] = await Promise.all(
     list.map(async (f) => {
       const u = f.name ? publicUser(f.uid, f.name) : await getUser(f.uid);
-      return { ...u, lastSyncedAt: null, status: null, sharedRank: null, online: false };
+      const act = friendActivity.get(f.uid);
+      const lastSyncedAt = act?.lastSyncedAt ?? null;
+      const online = lastSyncedAt != null && now - Date.parse(lastSyncedAt) < 24 * 3_600_000;
+      return {
+        ...u,
+        lastSyncedAt,
+        status: act?.status ?? null,
+        sharedRank: act?.sharedRank ?? null,
+        online,
+      };
     }),
   );
   const requests: FriendRequest[] = [

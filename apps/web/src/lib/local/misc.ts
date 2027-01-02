@@ -9,7 +9,10 @@ import {
   longestRun,
   milestones,
   type AllTimeStats,
+  type BadgeCatalogResponse,
+  type BadgeDetailResponse,
   type BadgeSummary,
+  type BadgeTimelineResponse,
   type FeedEvent,
   type NudgeStatus,
   type ProfileResponse,
@@ -23,7 +26,7 @@ import { badRequest, notFound } from '../apiError';
 import { account, cloud, localStore, today } from './ctx';
 import { getPref, setPref } from './prefs';
 import { route } from './router';
-import { getUser } from './users';
+import { getUser, publicUser } from './users';
 
 // ---------------------------------------------------------------- workouts
 
@@ -209,7 +212,7 @@ route('POST /api/nudges', async ({ body }) => {
   return { ok: true };
 });
 
-// ---------------------------------------------------------------- badges (on the phone: later)
+// ---------------------------------------------------------------- badges (enabled, starts clean)
 
 const noBadges = (): BadgeSummary => ({
   level: levelFor(0),
@@ -221,6 +224,30 @@ route('GET /api/badges/summary', noBadges);
 route('GET /api/badges/unseen', () => ({ badges: [], level: levelFor(0) }));
 route('POST /api/badges/seen', () => ({ ok: true }));
 route('PUT /api/me/showcase', () => ({ ok: true }));
+
+route('GET /api/users/:id/badges', async ({ params }): Promise<BadgeCatalogResponse> => {
+  const me = account();
+  const uid = params.id === 'me' || !params.id ? me.uid : params.id;
+  const user = uid === me.uid ? publicUser(me.uid, me.displayName) : await getUser(uid);
+  return {
+    user,
+    level: levelFor(0),
+    showcase: [],
+    badges: [],
+    earnedCount: 0,
+  };
+});
+
+route('GET /api/users/:id/badges/timeline', async ({ params }): Promise<BadgeTimelineResponse> => {
+  const me = account();
+  const uid = params.id === 'me' || !params.id ? me.uid : params.id;
+  const user = uid === me.uid ? publicUser(me.uid, me.displayName) : await getUser(uid);
+  return { user, entries: [], nextCursor: null };
+});
+
+route('GET /api/badges/:key', async (): Promise<BadgeDetailResponse> => {
+  throw notFound('Badge not found');
+});
 
 // ---------------------------------------------------------------- data sources
 

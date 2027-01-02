@@ -35,7 +35,9 @@ import {
   trendsNeedFrom,
   type AllTimeStats,
   type AppNotification,
+  type BadgeCatalogResponse,
   type BadgeSummary,
+  type BadgeTimelineResponse,
   type ChallengeDetail,
   type ChallengeProgress,
   type ChallengeResult,
@@ -965,13 +967,42 @@ export async function demoDispatch(method: string, path: string, body: unknown):
   if (method === 'GET' && p === '/api/badges/summary') {
     return {
       level: levelFor(650),
-      earnedCount: 4,
+      earnedCount: 0,
       unseenCount: 0,
       latest: null,
     } satisfies BadgeSummary;
   }
+  if (method === 'GET' && (m = /^\/api\/users\/([^/]+)\/badges$/.exec(p))) {
+    const uid = m![1] === 'me' ? 'demo-me' : m![1]!;
+    if (s.blocked.has(uid)) throw notFound('Badges not available');
+    return {
+      user: userFor(uid),
+      level: levelFor(uid === 'demo-me' ? 650 : 320),
+      showcase: [],
+      badges: [],
+      earnedCount: 0,
+    } satisfies BadgeCatalogResponse;
+  }
+  if (method === 'GET' && (m = /^\/api\/users\/([^/]+)\/badges\/timeline$/.exec(p))) {
+    const uid = m![1] === 'me' ? 'demo-me' : m![1]!;
+    if (s.blocked.has(uid)) throw notFound('Timeline not available');
+    return {
+      user: userFor(uid),
+      entries: [],
+      nextCursor: null,
+    } satisfies BadgeTimelineResponse;
+  }
+  if (method === 'GET' && p === '/api/badges/race') {
+    return {
+      range: q.get('range') || '30d',
+      dates: [],
+      series: [],
+      truncated: false,
+    };
+  }
   if (method === 'GET' && p === '/api/badges/unseen') return { badges: [], level: levelFor(650) };
   if (method === 'POST' && p === '/api/badges/seen') return { ok: true };
+  if (method === 'PUT' && p === '/api/me/showcase') return { ok: true };
   if (method === 'GET' && p === '/api/notifications') {
     return { items: s.notifications, nextBefore: null } satisfies NotificationsPage;
   }
